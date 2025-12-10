@@ -22,20 +22,19 @@
  * - Not be just 'n' or '-n' (must have actual digits)
  */
 function isBigIntLiteral(input: string): boolean {
-  const numericPart = input.slice(0, -1)
+  const numericPart = input.slice(0, -1);
 
   if (!input.endsWith('n') || numericPart === '' || numericPart === '-') {
-    return false
+    return false;
   }
 
   try {
-    return typeof BigInt(numericPart) === 'bigint'
-  }
-  catch {
-    return false
+    return typeof BigInt(numericPart) === 'bigint';
+  } catch {
+    return false;
   }
 }
 
 export default {
   isBigIntLiteral,
-}
+};

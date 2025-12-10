@@ -3,7 +3,5 @@
   "compilerOptions": {
     "resolveJsonModule": true // Enable importing JSON files as modules
   },
-  "include": [
-    "src/**/*.ts"
-  ]
+  "include": ["src/**/*.ts"]
 }

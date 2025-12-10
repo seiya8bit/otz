@@ -1,4 +1,4 @@
-import { defineConfig } from 'tsup'
+import { defineConfig } from 'tsup';
 
 export default defineConfig({
   entry: ['src/index.ts'],
@@ -18,11 +18,11 @@ export default defineConfig({
       const declarations = [
         `import { fileURLToPath } from 'url'; const __filename = fileURLToPath(import.meta.url);`,
         `import { createRequire } from 'module'; const require = createRequire(import.meta.url);`,
-      ]
+      ];
 
-      return ({
+      return {
         js: declarations.join(''),
-      })
+      };
     }
   },
-})
+});

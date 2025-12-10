@@ -1,6 +1,6 @@
-const SCHEMA_PREFIX = 'schema'
-const PATH_PREFIX = 'path'
-const QUERY_PREFIX = 'query'
+const SCHEMA_PREFIX = 'schema';
+const PATH_PREFIX = 'path';
+const QUERY_PREFIX = 'query';
 
 /**
  * @see https://www.w3schools.com/js/js_reserved.asp
@@ -70,11 +70,11 @@ const TS_RESERVED_KEYWORDS = [
   'while',
   'with',
   'yield',
-]
+];
 
 export default {
   SCHEMA_PREFIX,
   PATH_PREFIX,
   QUERY_PREFIX,
   TS_RESERVED_KEYWORDS,
-}
+};

@@ -40,8 +40,9 @@
     "build": "tsup",
     "prepack": "tsup",
     "test": "vitest",
-    "lint": "eslint .",
-    "lint:fix": "eslint . --fix"
+    "format": "biome format .",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write ."
   },
   "dependencies": {
     "@seriousme/openapi-schema-validator": "^2.2.5",
@@ -53,11 +54,10 @@
     "yaml": "^2.6.0"
   },
   "devDependencies": {
-    "@antfu/eslint-config": "^3.8.0",
+    "@biomejs/biome": "^2.3.8",
     "@readme/openapi-parser": "^4.0.0",
     "@tsconfig/node22": "^22.0.0",
     "@types/node": "^22.9.0",
-    "eslint": "^9.14.0",
     "tsup": "^8.3.5",
     "tsx": "^4.19.2",
     "typescript": "^5.6.3",
