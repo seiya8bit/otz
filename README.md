@@ -3,6 +3,19 @@
 `otz` is a command-line tool that generates Zod schemas from your OpenAPI definitions.
 Maps OpenAPI types and formats to Zod schemas, and generates validation messages useful for UI forms.
 
+## Zod Version Compatibility
+
+| otz version | Zod version |
+|-------------|-------------|
+| 3.x         | Zod v4      |
+| 2.x         | Zod v3      |
+
+If you are using Zod v3, install the v2 release:
+
+```sh
+npm install -D @seiya8bit/otz@2
+```
+
 ## Requirements
 
 - Node.js >= 22

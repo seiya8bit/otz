@@ -1,7 +1,7 @@
 {
   "name": "@seiya8bit/otz",
-  "version": "4.0.0-next.1",
-  "description": "Convert OpenAPI and TypeSpec definitions to Zod(v4 beta) validation schemas.",
+  "version": "3.0.0",
+  "description": "Convert OpenAPI and TypeSpec definitions to Zod v4 validation schemas.",
   "keywords": [
     "convert",
     "generate",
