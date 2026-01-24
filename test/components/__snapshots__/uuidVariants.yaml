@@ -1,0 +1,28 @@
+openapi: 3.0.0
+info:
+  title: UUID Variants Test
+  version: 0.0.0
+tags: []
+paths: {}
+components:
+  schemas:
+    UuidVariants:
+      type: object
+      required:
+        - uuidProperty
+        - uuidv4Property
+        - uuidv6Property
+        - uuidv7Property
+      properties:
+        uuidProperty:
+          type: string
+          format: uuid
+        uuidv4Property:
+          type: string
+          format: uuidv4
+        uuidv6Property:
+          type: string
+          format: uuidv6
+        uuidv7Property:
+          type: string
+          format: uuidv7

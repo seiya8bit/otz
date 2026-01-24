@@ -1,0 +1,68 @@
+openapi: 3.0.0
+info:
+  title: Zod v4 String Formats Test
+  version: 0.0.0
+tags: []
+paths: {}
+components:
+  schemas:
+    ZodV4StringFormats:
+      type: object
+      required:
+        - emailProperty
+        - uuidProperty
+        - emojiProperty
+        - base64urlProperty
+        - nanoidProperty
+        - cuidProperty
+        - cuid2Property
+        - ulidProperty
+        - guidProperty
+        - hostnameProperty
+        - ipv4Property
+        - ipv6Property
+        - cidrv4Property
+        - cidrv6Property
+      properties:
+        emailProperty:
+          type: string
+          format: email
+        uuidProperty:
+          type: string
+          format: uuid
+        emojiProperty:
+          type: string
+          format: emoji
+        base64urlProperty:
+          type: string
+          format: base64url
+        nanoidProperty:
+          type: string
+          format: nanoid
+        cuidProperty:
+          type: string
+          format: cuid
+        cuid2Property:
+          type: string
+          format: cuid2
+        ulidProperty:
+          type: string
+          format: ulid
+        guidProperty:
+          type: string
+          format: guid
+        hostnameProperty:
+          type: string
+          format: hostname
+        ipv4Property:
+          type: string
+          format: ipv4
+        ipv6Property:
+          type: string
+          format: ipv6
+        cidrv4Property:
+          type: string
+          format: cidrv4
+        cidrv6Property:
+          type: string
+          format: cidrv6

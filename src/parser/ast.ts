@@ -531,7 +531,6 @@ function applyConstraintsToZodExpression(object: SchemaObject, callExpression: C
 
   let currentExpression = callExpression;
   for (const { prop, method } of constraints) {
-    // biome-ignore lint/suspicious/noExplicitAny: Allow any on indexed access because OpenAPI constraint fields are typed as unknown
     if ((object as any)[prop] !== undefined) {
       currentExpression = ts.factory.createCallExpression(
         ts.factory.createPropertyAccessExpression(
@@ -539,7 +538,6 @@ function applyConstraintsToZodExpression(object: SchemaObject, callExpression: C
           ts.factory.createIdentifier(method),
         ),
         undefined,
-        // biome-ignore lint/suspicious/noExplicitAny: OpenAPI schema fields may include numeric constraints typed as unknown
         [createLiteralExpression((object as any)[prop], { forceBigInt })],
       );
     }
@@ -624,10 +622,12 @@ function applyMergeToZodExpression(object: SchemaObject, callExpression: CallExp
   }
 
   let mergedExpression: CallExpression | Identifier = callExpression;
+  let hasMergeBase = isObjectExpression(callExpression);
+
   for (const schema of allOf) {
     const schemaExpression = createZodSchemaAst(schema);
 
-    if (isObjectExpression(callExpression)) {
+    if (hasMergeBase) {
       mergedExpression = ts.factory.createCallExpression(
         ts.factory.createPropertyAccessExpression(
           mergedExpression,
@@ -638,6 +638,7 @@ function applyMergeToZodExpression(object: SchemaObject, callExpression: CallExp
       );
     } else {
       mergedExpression = schemaExpression;
+      hasMergeBase = true;
     }
   }
 
@@ -736,7 +737,6 @@ function hasReferenceObject(object: SchemaObject): boolean {
  */
 function isObjectExpression(callExpression: CallExpression) {
   const kind = callExpression.expression.kind;
-  // biome-ignore lint/suspicious/noExplicitAny: Allow unsafe access to name.text on PropertyAccessExpression
   const text = (callExpression.expression as any)?.name?.text;
   return kind === ts.SyntaxKind.PropertyAccessExpression && text === "object";
 }

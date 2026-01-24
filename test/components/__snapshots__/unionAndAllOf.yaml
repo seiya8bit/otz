@@ -1,0 +1,44 @@
+openapi: 3.1.0
+info:
+  title: Union and AllOf Test
+  version: 0.0.0
+tags: []
+paths: {}
+components:
+  schemas:
+    StringOrNumber:
+      oneOf:
+        - type: string
+        - type: number
+    AnyOfExample:
+      anyOf:
+        - type: string
+        - type: integer
+        - type: boolean
+    MixedEnumLiterals:
+      type: string
+      enum:
+        - active
+        - inactive
+        - pending
+    BaseModel:
+      type: object
+      required:
+        - id
+      properties:
+        id:
+          type: string
+          format: uuid
+    ExtendedModel:
+      allOf:
+        - $ref: "#/components/schemas/BaseModel"
+        - type: object
+          required:
+            - name
+          properties:
+            name:
+              type: string
+    TypeArrayUnion:
+      type:
+        - string
+        - "null"
