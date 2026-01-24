@@ -1,7 +1,7 @@
 import { z } from "zod";
 
-export const schemaExample = z.interface({
-  id: z.uuid(),
-  name: z.string(),
-  age: z.number().optional(),
+export const schemaExample = z.object({
+    id: z.uuid(),
+    name: z.string(),
+    age: z.int().optional()
 });

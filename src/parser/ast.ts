@@ -31,6 +31,7 @@ const _zodBaseTypes = [
   "never",
   "array",
   "enum",
+  "literal",
   "object",
   "interface",
   "union",
@@ -84,6 +85,7 @@ const _zodStringTypes = [
   "cuid2",
   "ulid",
   "guid",
+  "hostname",
   "ipv4",
   "ipv6",
   "cidrv4", // ipv4 CIDR block
@@ -195,6 +197,7 @@ const numberFormatMap: { [key: string]: (typeof _zodNumberTypes)[number] } = {
   int: "int",
   integer: "int",
   int32: "int32",
+  int64: "int64",
   float: "float32",
   float32: "float32",
   double: "float64",
@@ -216,11 +219,13 @@ const stringFormatMap: { [key: string]: (typeof _zodStringTypes)[number] } = {
   emoji: "emoji",
   base64: "base64",
   base64url: "base64url",
+  byte: "base64",
   nanoid: "nanoid",
   cuid: "cuid",
   cuid2: "cuid2",
   ulid: "ulid",
   guid: "guid",
+  hostname: "hostname",
   ipv4: "ipv4",
   ipv6: "ipv6",
   cidrv4: "cidrv4",
@@ -254,6 +259,59 @@ function createZodPropertyAccessAst(type: ZodType) {
   );
 }
 
+function isBigIntFormat(format: string | undefined) {
+  return format === "int64" || format === "uint64";
+}
+
+function createLiteralExpression(
+  value: unknown,
+  options: { forceBigInt?: boolean } = {},
+): ts.Expression {
+  if (value === null) {
+    return ts.factory.createNull();
+  }
+  if (value === undefined) {
+    return ts.factory.createIdentifier("undefined");
+  }
+
+  if (Array.isArray(value)) {
+    return ts.factory.createArrayLiteralExpression(
+      value.map((item) => createLiteralExpression(item, options)),
+      true,
+    );
+  }
+
+  switch (typeof value) {
+    case "string": {
+      if (options.forceBigInt && helper.isBigIntLiteral(value)) {
+        return ts.factory.createBigIntLiteral(value);
+      }
+      return ts.factory.createStringLiteral(value);
+    }
+    case "number":
+      return options.forceBigInt
+        ? ts.factory.createBigIntLiteral(String(Math.trunc(value)))
+        : ts.factory.createNumericLiteral(value);
+    case "bigint":
+      return ts.factory.createBigIntLiteral(String(value));
+    case "boolean":
+      return value ? ts.factory.createTrue() : ts.factory.createFalse();
+    case "object": {
+      const properties: ObjectLiteralElementLike[] = Object.keys(
+        value as Record<string, unknown>,
+      ).map((key) => {
+        return ts.factory.createPropertyAssignment(
+          ts.factory.createIdentifier(key),
+          createLiteralExpression((value as Record<string, unknown>)[key], options),
+        );
+      });
+      return ts.factory.createObjectLiteralExpression(properties, true);
+    }
+    default:
+      return ts.factory.createNull();
+  }
+}
+
 /**
  * Creates a zod expression based on a given OpenAPI schema object.
  *
@@ -282,11 +340,30 @@ function createZodSchemaAst(
   const createBaseExpression = () => {
     // Enum type
     if (object.enum) {
-      return ts.factory.createCallExpression(createZodPropertyAccessAst("enum"), undefined, [
-        ts.factory.createArrayLiteralExpression(
-          object.enum.map((e) => ts.factory.createStringLiteral(String(e))),
-          false,
-        ),
+      const enumValues = object.enum;
+      const allStrings = enumValues.every((value) => typeof value === "string");
+
+      if (allStrings) {
+        return ts.factory.createCallExpression(createZodPropertyAccessAst("enum"), undefined, [
+          ts.factory.createArrayLiteralExpression(
+            enumValues.map((e) => ts.factory.createStringLiteral(e as string)),
+            false,
+          ),
+        ]);
+      }
+
+      const literals = enumValues.map((value) =>
+        ts.factory.createCallExpression(createZodPropertyAccessAst("literal"), undefined, [
+          createLiteralExpression(value, { forceBigInt: isBigIntFormat(object.format) }),
+        ]),
+      );
+
+      if (literals.length === 1) {
+        return literals[0];
+      }
+
+      return ts.factory.createCallExpression(createZodPropertyAccessAst("union"), undefined, [
+        ts.factory.createArrayLiteralExpression(literals, false),
       ]);
     }
     // Union type
@@ -338,14 +415,14 @@ function createZodSchemaAst(
               return createZodPropertyAssignmentAst(name, child, required);
             })
           : [];
-        return ts.factory.createCallExpression(createZodPropertyAccessAst("interface"), undefined, [
+        return ts.factory.createCallExpression(createZodPropertyAccessAst("object"), undefined, [
           ts.factory.createObjectLiteralExpression(properties, true),
         ]);
       }
       case "integer":
       case "number": {
         const format = object.format ?? "";
-        const type = numberFormatMap[format] || "number";
+        const type = numberFormatMap[format] || (object.type === "integer" ? "int" : "number");
 
         return ts.factory.createCallExpression(createZodPropertyAccessAst(type), undefined, []);
       }
@@ -506,50 +583,9 @@ function applyDefaultToZodExpression(object: SchemaObject, callExpression: CallE
   if (defaultValue === undefined) {
     return callExpression;
   }
-
-  const toLiteral = (value: unknown): ts.Expression => {
-    if (value === null || value === undefined) {
-      return ts.factory.createNull();
-    }
-
-    if (Array.isArray(value)) {
-      return ts.factory.createArrayLiteralExpression(
-        value.map((item) => toLiteral(item)),
-        true,
-      );
-    }
-
-    switch (typeof value) {
-      case "string": {
-        if (helper.isBigIntLiteral(value)) {
-          return ts.factory.createBigIntLiteral(value);
-        }
-
-        return ts.factory.createStringLiteral(value);
-      }
-      case "number":
-        return ts.factory.createNumericLiteral(value);
-      case "bigint":
-        return ts.factory.createBigIntLiteral(String(value));
-      case "boolean":
-        return value ? ts.factory.createTrue() : ts.factory.createFalse();
-      case "object": {
-        const properties: ObjectLiteralElementLike[] = Object.keys(
-          value as Record<string, unknown>,
-        ).map((key) => {
-          return ts.factory.createPropertyAssignment(
-            ts.factory.createIdentifier(key),
-            toLiteral((value as Record<string, unknown>)[key]),
-          );
-        });
-        return ts.factory.createObjectLiteralExpression(properties, true);
-      }
-      default:
-        return ts.factory.createNull();
-    }
-  };
-
-  const argumentNode = toLiteral(defaultValue);
+  const argumentNode = createLiteralExpression(defaultValue, {
+    forceBigInt: isBigIntFormat(object.format),
+  });
 
   return ts.factory.createCallExpression(
     ts.factory.createPropertyAccessExpression(
@@ -627,6 +663,8 @@ function applyConstraintsToZodExpression(object: SchemaObject, callExpression: C
     { prop: "maximum", method: object.exclusiveMaximum ? "lt" : "lte" },
   ];
 
+  const forceBigInt = isBigIntFormat(object.format);
+
   let currentExpression = callExpression;
   for (const { prop, method } of constraints) {
     // biome-ignore lint/suspicious/noExplicitAny: Allow any on indexed access because OpenAPI constraint fields are typed as unknown
@@ -638,7 +676,7 @@ function applyConstraintsToZodExpression(object: SchemaObject, callExpression: C
         ),
         undefined,
         // biome-ignore lint/suspicious/noExplicitAny: OpenAPI schema fields may include numeric constraints typed as unknown
-        [ts.factory.createNumericLiteral((object as any)[prop])],
+        [createLiteralExpression((object as any)[prop], { forceBigInt })],
       );
     }
   }

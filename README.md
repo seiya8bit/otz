@@ -11,6 +11,26 @@ Maps OpenAPI types and formats to Zod schemas, and generates validation messages
 - **Validation Message Generation:** Option to automatically include validation messages within the generated Zod schemas, perfect for displaying feedback in forms.
 - **Split Definition Support:** Seamlessly handles OpenAPI definitions that are split across multiple files using `$ref`.
 
+## Zod v4 Schema Support (Generated Output)
+
+- **Base types:** `string`, `number`, `bigint`, `boolean`, `date`, `symbol`, `undefined`, `null`, `void`, `any`, `unknown`, `never`
+- **Objects/arrays:** `object` -> `z.object({ ... })`, `array` -> `z.array(...)`
+- **Enums:** string enums -> `z.enum([...])`; non-string enums -> `z.union([z.literal(...), ...])`
+- **Unions:** `anyOf` / `oneOf` -> `z.union([...])`
+- **Composition:** `allOf` (object only) -> `.merge(...)`
+- **Nullability:** `nullable: true` -> `.nullish()` or `.optional()` (configurable)
+- **Defaults:** `default` -> `.default(...)` (bigint defaults for `int64/uint64`)
+- **Constraints:** `minItems/maxItems`, `minLength/maxLength`, `minimum/maximum` (+ `exclusive*`) -> `.min/.max/.gt/.gte/.lt/.lte`
+- **OpenAPI string formats:**
+  - `email`, `uuid`, `uuidv4`, `uuidv6`, `uuidv7`
+  - `uri`/`url` -> `z.url()`
+  - `hostname`, `ipv4`, `ipv6`, `cidrv4`, `cidrv6`
+  - `byte` -> `z.base64()`, `base64url`, `nanoid`, `cuid`, `cuid2`, `ulid`, `guid`, `emoji`
+  - `date`, `time`, `date-time`, `duration` -> `z.iso.date/time/datetime/duration`
+- **OpenAPI number formats:**
+  - `integer` -> `z.int()`
+  - `int32`, `int64`, `uint32`, `uint64`, `float`/`float32`, `double`/`float64`
+
 ## Usage
 
 Run the `otz` command, specifying the input OpenAPI file, the desired output path, and any relevant options:
