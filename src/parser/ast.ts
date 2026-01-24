@@ -12,99 +12,11 @@ import type { CallExpression, Identifier, Node, ObjectLiteralElementLike } from 
 import * as ts from "typescript";
 import c from "../constants.js";
 import { getGlobalOptions } from "../globals.js";
+import type { ZodType } from "../mapping/zod.js";
+import { getNumberType, getStringType, isBigIntFormat } from "../mapping/zod.js";
 import helper from "./helper.js";
 
 type NullableSchemaObject = SchemaObject & { nullable: boolean };
-
-const _zodBaseTypes = [
-  "string",
-  "number",
-  "bigint",
-  "boolean",
-  "date",
-  "symbol",
-  "undefined",
-  "null",
-  "void",
-  "any",
-  "unknown",
-  "never",
-  "array",
-  "enum",
-  "literal",
-  "object",
-  "interface",
-  "union",
-  "record",
-] as const;
-
-/**
- * Defines all the supported number validation types in Zod v4.
- *
- * This constant contains specialized number validation types that can enforce
- * integer constraints, specific bit-widths, and unsigned integer validation.
- * These types provide more precise number validation than the base number type,
- * allowing for validation of integers, 32-bit integers, 64-bit integers,
- * floating point numbers, and unsigned integers.
- *
- * @see https://v4.zod.dev/api#numbers
- */
-const _zodNumberTypes = [
-  "int",
-  "int32",
-  "int64",
-  "float32",
-  "float64",
-  "uint32",
-  "uint64",
-] as const;
-
-/**
- * Defines all the supported string format types in Zod v4.
- *
- * This constant contains all the string validation formats that can be used
- * with Zod's string validation methods. These formats provide specific
- * validation rules for common string patterns like email addresses, UUIDs,
- * IP addresses, and various ISO format strings.
- *
- * @see https://v4.zod.dev/api#string-formats
- */
-const _zodStringTypes = [
-  "email",
-  "uuid",
-  "uuidv4",
-  "uuidv6",
-  "uuidv7",
-  "uri",
-  "url",
-  "emoji", // validates a single emoji character
-  "base64",
-  "base64url",
-  "nanoid",
-  "cuid",
-  "cuid2",
-  "ulid",
-  "guid",
-  "hostname",
-  "ipv4",
-  "ipv6",
-  "cidrv4", // ipv4 CIDR block
-  "cidrv6", // ipv6 CIDR block
-  "iso.date",
-  "iso.time",
-  "iso.datetime",
-  "iso.duration",
-] as const;
-
-/**
- * Represents the supported Zod types, including primitive types and other supported types.
- *
- * @see https://zod.dev/?id=primitives
- */
-type ZodType =
-  | (typeof _zodBaseTypes)[number]
-  | (typeof _zodNumberTypes)[number]
-  | (typeof _zodStringTypes)[number];
 
 /**
  * Converts a string into a valid TypeScript identifier.
@@ -193,49 +105,6 @@ function createZodImportAst() {
   );
 }
 
-const numberFormatMap: { [key: string]: (typeof _zodNumberTypes)[number] } = {
-  int: "int",
-  integer: "int",
-  int32: "int32",
-  int64: "int64",
-  float: "float32",
-  float32: "float32",
-  double: "float64",
-  float64: "float64",
-  uint8: "int",
-  uint16: "int",
-  uint32: "uint32",
-  uint64: "uint64",
-};
-
-const stringFormatMap: { [key: string]: (typeof _zodStringTypes)[number] } = {
-  email: "email",
-  uuid: "uuid",
-  uuidv4: "uuidv4",
-  uuidv6: "uuidv6",
-  uuidv7: "uuidv7",
-  uri: "url",
-  url: "url",
-  emoji: "emoji",
-  base64: "base64",
-  base64url: "base64url",
-  byte: "base64",
-  nanoid: "nanoid",
-  cuid: "cuid",
-  cuid2: "cuid2",
-  ulid: "ulid",
-  guid: "guid",
-  hostname: "hostname",
-  ipv4: "ipv4",
-  ipv6: "ipv6",
-  cidrv4: "cidrv4",
-  cidrv6: "cidrv6",
-  date: "iso.date",
-  time: "iso.time",
-  "date-time": "iso.datetime",
-  duration: "iso.duration",
-};
-
 /**
  * Creates a TypeScript property access expression for a specified zod type.
  *
@@ -257,10 +126,6 @@ function createZodPropertyAccessAst(type: ZodType) {
     ts.factory.createIdentifier("z"),
     ts.factory.createIdentifier(type),
   );
-}
-
-function isBigIntFormat(format: string | undefined) {
-  return format === "int64" || format === "uint64";
 }
 
 function createLiteralExpression(
@@ -421,8 +286,7 @@ function createZodSchemaAst(
       }
       case "integer":
       case "number": {
-        const format = object.format ?? "";
-        const type = numberFormatMap[format] || (object.type === "integer" ? "int" : "number");
+        const type = getNumberType(object.format, object.type);
 
         return ts.factory.createCallExpression(createZodPropertyAccessAst(type), undefined, []);
       }
@@ -434,8 +298,7 @@ function createZodSchemaAst(
           [],
         );
       case "string": {
-        const format = object.format ?? "";
-        const type = stringFormatMap[format] || "string";
+        const type = getStringType(object.format);
 
         return ts.factory.createCallExpression(createZodPropertyAccessAst(type), undefined, []);
       }
@@ -452,6 +315,7 @@ function createZodSchemaAst(
   if (ts.isCallExpression(expression)) {
     expression = applyMergeToZodExpression(object, expression);
     expression = applyConstraintsToZodExpression(object, expression);
+    expression = applyAdditionalPropertiesToZodExpression(object, expression);
     expression = applyRequiredToZodExpression(required, expression);
     expression = applyNullableToZodExpression(object, expression);
     expression = applyDefaultToZodExpression(object, expression);
@@ -681,7 +545,69 @@ function applyConstraintsToZodExpression(object: SchemaObject, callExpression: C
     }
   }
 
+  if (object.type === "string" && object.pattern) {
+    currentExpression = ts.factory.createCallExpression(
+      ts.factory.createPropertyAccessExpression(
+        currentExpression,
+        ts.factory.createIdentifier("regex"),
+      ),
+      undefined,
+      [
+        ts.factory.createNewExpression(ts.factory.createIdentifier("RegExp"), undefined, [
+          ts.factory.createStringLiteral(object.pattern),
+        ]),
+      ],
+    );
+  }
+
   return currentExpression;
+}
+
+function applyAdditionalPropertiesToZodExpression(
+  object: SchemaObject,
+  callExpression: CallExpression,
+) {
+  if (object.type !== "object") {
+    return callExpression;
+  }
+
+  const additional = object.additionalProperties;
+  if (additional === undefined) {
+    return callExpression;
+  }
+
+  const hasProperties = Object.keys(object.properties ?? {}).length > 0;
+
+  if (additional === false) {
+    return ts.factory.createCallExpression(
+      ts.factory.createPropertyAccessExpression(
+        callExpression,
+        ts.factory.createIdentifier("strict"),
+      ),
+      undefined,
+      [],
+    );
+  }
+
+  const additionalSchema =
+    additional === true
+      ? ts.factory.createCallExpression(createZodPropertyAccessAst("unknown"), undefined, [])
+      : createZodSchemaAst(additional);
+
+  if (!hasProperties) {
+    return ts.factory.createCallExpression(createZodPropertyAccessAst("record"), undefined, [
+      additionalSchema,
+    ]);
+  }
+
+  return ts.factory.createCallExpression(
+    ts.factory.createPropertyAccessExpression(
+      callExpression,
+      ts.factory.createIdentifier("catchall"),
+    ),
+    undefined,
+    [additionalSchema],
+  );
 }
 
 /**

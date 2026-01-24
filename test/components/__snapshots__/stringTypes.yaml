@@ -10,11 +10,16 @@ components:
       type: object
       required:
         - standardProperty
+        - patternProperty
         - urlProperty
       properties:
         standardProperty:
           type: string
           default: default value
+        patternProperty:
+          type: string
+          pattern: "^[a-z]+$"
+          default: abc
         urlProperty:
           type: string
           format: uri

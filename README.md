@@ -3,6 +3,22 @@
 `otz` is a command-line tool that generates Zod schemas from your OpenAPI definitions.
 Maps OpenAPI types and formats to Zod schemas, and generates validation messages useful for UI forms.
 
+## Requirements
+
+- Node.js >= 22
+
+## Install
+
+```sh
+npm install -D @seiya8bit/otz
+```
+
+## Quick start
+
+```sh
+otz -i path/to/openapi.yaml -o path/to/output.ts -c -p -q -n optional
+```
+
 ## Features
 
 - **Type & Format Conversion:** Translates OpenAPI `type` (e.g., `integer`) and `format` (e.g., `email`) properties into the appropriate Zod schema types.
@@ -21,6 +37,7 @@ Maps OpenAPI types and formats to Zod schemas, and generates validation messages
 - **Nullability:** `nullable: true` -> `.nullish()` or `.optional()` (configurable)
 - **Defaults:** `default` -> `.default(...)` (bigint defaults for `int64/uint64`)
 - **Constraints:** `minItems/maxItems`, `minLength/maxLength`, `minimum/maximum` (+ `exclusive*`) -> `.min/.max/.gt/.gte/.lt/.lte`
+- **Regex:** `pattern` -> `.regex(new RegExp(pattern))`
 - **OpenAPI string formats:**
   - `email`, `uuid`, `uuidv4`, `uuidv6`, `uuidv7`
   - `uri`/`url` -> `z.url()`
@@ -30,14 +47,11 @@ Maps OpenAPI types and formats to Zod schemas, and generates validation messages
 - **OpenAPI number formats:**
   - `integer` -> `z.int()`
   - `int32`, `int64`, `uint32`, `uint64`, `float`/`float32`, `double`/`float64`
+- **additionalProperties:** `true` -> `z.record(z.unknown())`, `false` -> `.strict()`, schema -> `.catchall(schema)` or `z.record(schema)`
 
 ## Usage
 
-Run the `otz` command, specifying the input OpenAPI file, the desired output path, and any relevant options:
-
-```sh
-otz -i path/to/openapi.yaml -o path/to/output.ts -c -p -q -n nullish
-```
+Run the `otz` command, specifying the input OpenAPI file, the desired output path, and any relevant options.
 
 ## Command-Line Options
 

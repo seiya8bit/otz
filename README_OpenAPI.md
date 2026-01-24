@@ -1,26 +1,40 @@
-# Supported Data Types
+# OpenAPI Usage Guide
 
-## `type: number`
+This guide explains how otz maps OpenAPI schemas to Zod v4.
 
-| Supported format | Generated Zod schema |
-| ---------------- | -------------------- |
-| int8             | z.number().int()     |
-| int16            | z.number().int()     |
-| int32            | z.number().int()     |
-| int64            | z.number().int()     |
-| uint8            | z.number().int()     |
-| uint16           | z.number().int()     |
-| uint32           | z.number().int()     |
-| uint64           | z.number().int()     |
+## Supported mappings
 
-| Keywords               | Generated Zod schemas |
-| ---------------------- | --------------------- |
-| minimum: x             | z.number().gte(x)     |
-| maximum: x             | z.number().lte(x)     |
-| exclusiveMinimum: true | z.number().gt(x)      |
-| exclusiveMaximum: true | z.number().lt(x)      |
+### Numbers
 
-### Example
+**Type + format mapping**
+
+| OpenAPI type | format  | Zod output  |
+| ------------ | ------- | ----------- |
+| number       | (none)  | z.number()  |
+| number       | float   | z.float32() |
+| number       | float32 | z.float32() |
+| number       | double  | z.float64() |
+| number       | float64 | z.float64() |
+| integer      | (none)  | z.int()     |
+| integer      | int32   | z.int32()   |
+| integer      | int64   | z.int64()   |
+| integer      | uint32  | z.uint32()  |
+| integer      | uint64  | z.uint64()  |
+| integer      | int8    | z.int()     |
+| integer      | int16   | z.int()     |
+| integer      | uint8   | z.int()     |
+| integer      | uint16  | z.int()     |
+
+**Constraints**
+
+| Keywords               | Zod output |
+| ---------------------- | ---------- |
+| minimum: x             | .gte(x)    |
+| maximum: x             | .lte(x)    |
+| exclusiveMinimum: true | .gt(x)     |
+| exclusiveMaximum: true | .lt(x)     |
+
+**Example**
 
 ```yaml
 components:
@@ -44,32 +58,52 @@ components:
 
 ```ts
 export const schemaGenericNumber = z.number();
-export const schemaFloatNumber = z.number();
-export const schemaInt32Integer = z.number().int();
-export const schemaInt64Integer = z.number().int().gt(2).lt(5);
+export const schemaFloatNumber = z.float32();
+export const schemaInt32Integer = z.int32();
+export const schemaInt64Integer = z.int64().gt(2).lt(5);
 ```
 
-## `type: string`
+### Strings
 
-| Supported format | Generated Zod schema  |
-| ---------------- | --------------------- |
-| date             | z.string().date()     |
-| date-time        | z.string().datetime() |
-| duration         | z.string().duration() |
-| email            | z.string().email()    |
-| uuid             | z.string().uuid()     |
-| cuid             | z.string().cuid()     |
-| cuid2            | z.string().cuid2()    |
-| uri              | z.string().url()      |
-| url              | z.number().url()      |
+**Format mapping**
 
-| Keywords     | Generated Zod schemas   |
-| ------------ | ----------------------- |
-| minLength: x | z.string().min(x)       |
-| maxLength: x | z.string().max(x)       |
-| pattern: x   | Currently not supported |
+| OpenAPI format | Zod output       |
+| -------------- | ---------------- |
+| date           | z.iso.date()     |
+| time           | z.iso.time()     |
+| date-time      | z.iso.datetime() |
+| duration       | z.iso.duration() |
+| email          | z.email()        |
+| uuid           | z.uuid()         |
+| uuidv4         | z.uuidv4()       |
+| uuidv6         | z.uuidv6()       |
+| uuidv7         | z.uuidv7()       |
+| uri            | z.url()          |
+| url            | z.url()          |
+| hostname       | z.hostname()     |
+| ipv4           | z.ipv4()         |
+| ipv6           | z.ipv6()         |
+| cidrv4         | z.cidrv4()       |
+| cidrv6         | z.cidrv6()       |
+| byte           | z.base64()       |
+| base64         | z.base64()       |
+| base64url      | z.base64url()    |
+| nanoid         | z.nanoid()       |
+| cuid           | z.cuid()         |
+| cuid2          | z.cuid2()        |
+| ulid           | z.ulid()         |
+| guid           | z.guid()         |
+| emoji          | z.emoji()        |
 
-### Example
+**Constraints**
+
+| Keywords     | Zod output            |
+| ------------ | --------------------- |
+| minLength: x | .min(x)               |
+| maxLength: x | .max(x)               |
+| pattern: x   | .regex(new RegExp(x)) |
+
+**Example**
 
 ```yaml
 components:
@@ -84,21 +118,23 @@ components:
     EmailString:
       type: string
       format: email
-    CuidString:
+    ByteString:
       type: string
-      format: cuid
+      format: byte
+    PatternString:
+      type: string
+      pattern: "^[a-z]+$"
 ```
 
 ```ts
 export const schemaGenericString = z.string().min(2).max(5);
-export const schemaDateTimeString = z.string().datetime();
-export const schemaEmailString = z.string().email();
-export const schemaCuidString = z.string().cuid();
+export const schemaDateTimeString = z.iso.datetime();
+export const schemaEmailString = z.email();
+export const schemaByteString = z.base64();
+export const schemaPatternString = z.string().regex(new RegExp("^[a-z]+$"));
 ```
 
-## `type: boolean`
-
-### Example
+### Boolean
 
 ```yaml
 components:
@@ -111,12 +147,12 @@ components:
 export const schemaBoolean = z.boolean();
 ```
 
-## `type: array`
+### Array
 
-| Keywords    | Generated Zod schemas |
-| ----------- | --------------------- |
-| minItems: x | z.array().min(x)      |
-| maxItems: x | z.array().max(x)      |
+| Keywords    | Zod output |
+| ----------- | ---------- |
+| minItems: x | .min(x)    |
+| maxItems: x | .max(x)    |
 
 ```yaml
 components:
@@ -131,13 +167,7 @@ components:
 export const schemaArray = z.array(z.string());
 ```
 
-## `type: object`
-
-| Keywords     | Generated Zod schemas   |
-| ------------ | ----------------------- |
-| minLength: x | z.string().min(x)       |
-| maxLength: x | z.string().max(x)       |
-| pattern: x   | Currently not supported |
+### Object
 
 ```yaml
 components:
@@ -158,14 +188,46 @@ components:
 
 ```ts
 export const schemaObject = z.object({
-  id: z.number(),
+  id: z.int(),
   username: z.string(),
   name: z.string().optional(),
 });
 ```
 
+**additionalProperties**
+
+| additionalProperties | Zod output                           |
+| -------------------- | ------------------------------------ |
+| true                 | z.record(z.unknown())                |
+| false                | z.object({...}).strict()             |
+| { schema }           | z.record(schema) / .catchall(schema) |
+
+```yaml
+components:
+  schemas:
+    RecordOnly:
+      type: object
+      additionalProperties:
+        type: string
+    ObjectWithExtra:
+      type: object
+      properties:
+        id:
+          type: integer
+      additionalProperties: true
+```
+
+```ts
+export const schemaRecordOnly = z.record(z.string());
+export const schemaObjectWithExtra = z
+  .object({
+    id: z.int(),
+  })
+  .catchall(z.unknown());
+```
+
 <details>
-<summary>It also supports nested objects.</summary>
+<summary>Nested objects</summary>
 
 ```yaml
 components:
@@ -189,11 +251,11 @@ components:
 
 ```ts
 export const schemaUser = z.object({
-  id: z.number().optional(),
+  id: z.int().optional(),
   name: z.string().optional(),
   contact_info: z
     .object({
-      email: z.string().email().optional(),
+      email: z.email().optional(),
       phone: z.string().optional(),
     })
     .optional(),
@@ -202,11 +264,11 @@ export const schemaUser = z.object({
 
 </details>
 
-# Custom validation using description keyword
+## Custom validation using description keyword
 
 You can override the default validation by embedding Zod rules directly into the `description` field of a property. Prefix the rule with `zod:`.
 
-## Example
+### Example
 
 ```yaml
 components:
@@ -228,3 +290,7 @@ export const schemaStringTypes = z.object({
   CustomValidationString: z.string().min(1, { message: "Required." }),
 });
 ```
+
+## Limitations
+
+- Validation of `pattern` uses `new RegExp(pattern)`, which may differ from some OpenAPI regex flavors.
