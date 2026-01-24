@@ -1,18 +1,15 @@
-import { describe, expect, it } from 'vitest';
-import { CodeGenerator } from '../../src/codeGenerator.js';
-import { FileManager } from '../../src/fileManager.js';
-import { setGlobalOptions } from '../../src/globals.js';
+import { describe, expect, it } from "vitest";
+import { CodeGenerator } from "../../src/codeGenerator.js";
+import { FileManager } from "../../src/fileManager.js";
+import { setGlobalOptions } from "../../src/globals.js";
 
-describe('validate nullable option', () => {
-  it('handle nullish mode', async () => {
-    const fileManager = new FileManager(
-      'test/option/__snapshots__/openapi.yaml',
-      'dummy.ts',
-    );
+describe("validate nullable option", () => {
+  it("handle nullish mode", async () => {
+    const fileManager = new FileManager("test/option/__snapshots__/openapi.yaml", "dummy.ts");
     const openApiObject = await fileManager.load();
 
-    let result: string = '';
-    setGlobalOptions({ nullableMode: 'nullish' });
+    let result: string = "";
+    setGlobalOptions({ nullableMode: "nullish" });
     const codeGenerator = new CodeGenerator(
       openApiObject,
       (output) => {
@@ -24,18 +21,15 @@ describe('validate nullable option', () => {
     );
     codeGenerator.generate();
 
-    await expect(result).toMatchFileSnapshot('__snapshots__/nullish.ts');
+    await expect(result).toMatchFileSnapshot("__snapshots__/nullish.ts");
   });
 
-  it('handle optional mode', async () => {
-    const fileManager = new FileManager(
-      'test/option/__snapshots__/openapi.yaml',
-      'dummy.ts',
-    );
+  it("handle optional mode", async () => {
+    const fileManager = new FileManager("test/option/__snapshots__/openapi.yaml", "dummy.ts");
     const openApiObject = await fileManager.load();
 
-    let result: string = '';
-    setGlobalOptions({ nullableMode: 'optional' });
+    let result: string = "";
+    setGlobalOptions({ nullableMode: "optional" });
     const codeGenerator = new CodeGenerator(
       openApiObject,
       (output) => {
@@ -47,6 +41,6 @@ describe('validate nullable option', () => {
     );
     codeGenerator.generate();
 
-    await expect(result).toMatchFileSnapshot('__snapshots__/optional.ts');
+    await expect(result).toMatchFileSnapshot("__snapshots__/optional.ts");
   });
 });

@@ -1,10 +1,10 @@
 interface GlobalOptions {
-  nullableMode: 'nullish' | 'optional';
+  nullableMode: "nullish" | "optional";
 }
 
 // default value
 const globalState: GlobalOptions = {
-  nullableMode: 'optional',
+  nullableMode: "optional",
 };
 
 export function setGlobalOptions(options: Partial<GlobalOptions>) {

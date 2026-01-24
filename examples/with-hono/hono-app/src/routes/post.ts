@@ -1,5 +1,5 @@
-import { zValidator } from '@hono/zod-validator';
-import { Hono } from 'hono';
+import { zValidator } from "@hono/zod-validator";
+import { Hono } from "hono";
 import {
   pathPostsDelete,
   pathPostsGet,
@@ -7,15 +7,15 @@ import {
   queryPostsList,
   schemaPostCreate,
   schemaPostUpdate,
-} from '../gen/openapi.js';
+} from "../gen/openapi.js";
 
 export const postRouter = new Hono();
 
-postRouter.get('/posts', zValidator('query', queryPostsList), async (c) => {
-  const query = c.req.valid('query');
+postRouter.get("/posts", zValidator("query", queryPostsList), async (c) => {
+  const query = c.req.valid("query");
 
-  const limit = Number.parseInt(query.limit ?? '20', 10);
-  const offset = Number.parseInt(query.offset ?? '0', 10);
+  const limit = Number.parseInt(query.limit ?? "20", 10);
+  const offset = Number.parseInt(query.offset ?? "0", 10);
 
   return c.json({
     limit,
@@ -26,12 +26,12 @@ postRouter.get('/posts', zValidator('query', queryPostsList), async (c) => {
   });
 });
 
-postRouter.get('/posts/:id', zValidator('param', pathPostsGet), async (c) => {
-  const param = c.req.valid('param');
+postRouter.get("/posts/:id", zValidator("param", pathPostsGet), async (c) => {
+  const param = c.req.valid("param");
 
   const id = param.id;
   if (!id) {
-    return c.json({ error: 'Bad request' }, 400);
+    return c.json({ error: "Bad request" }, 400);
   }
 
   return c.json({
@@ -39,8 +39,8 @@ postRouter.get('/posts/:id', zValidator('param', pathPostsGet), async (c) => {
   });
 });
 
-postRouter.post('/posts', zValidator('json', schemaPostCreate), async (c) => {
-  const _json = c.req.valid('json');
+postRouter.post("/posts", zValidator("json", schemaPostCreate), async (c) => {
+  const _json = c.req.valid("json");
 
   // INSERT INTO posts ...
 
@@ -50,12 +50,12 @@ postRouter.post('/posts', zValidator('json', schemaPostCreate), async (c) => {
 });
 
 postRouter.patch(
-  '/posts/:id',
-  zValidator('param', pathPostsUpdate),
-  zValidator('json', schemaPostUpdate),
+  "/posts/:id",
+  zValidator("param", pathPostsUpdate),
+  zValidator("json", schemaPostUpdate),
   async (c) => {
-    const _param = c.req.valid('param');
-    const _json = c.req.valid('json');
+    const _param = c.req.valid("param");
+    const _json = c.req.valid("json");
 
     // UPDATE posts SET ...
 
@@ -65,14 +65,10 @@ postRouter.patch(
   },
 );
 
-postRouter.delete(
-  '/posts/:id',
-  zValidator('param', pathPostsDelete),
-  async (c) => {
-    const _param = c.req.valid('param');
+postRouter.delete("/posts/:id", zValidator("param", pathPostsDelete), async (c) => {
+  const _param = c.req.valid("param");
 
-    // DELETE FROM posts ...
+  // DELETE FROM posts ...
 
-    return c.body(null, 204);
-  },
-);
+  return c.body(null, 204);
+});

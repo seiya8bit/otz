@@ -1,16 +1,16 @@
-import { z } from 'zod';
+import { z } from "zod";
 
 export const schemaInternalServerError = z.interface({
-  code: z.enum(['INTERNAL_SERVER_ERROR']),
+  code: z.enum(["INTERNAL_SERVER_ERROR"]),
   message: z.string(),
 });
 
 export const schemaNotFoundError = z.interface({
-  code: z.enum(['NOT_FOUND']),
+  code: z.enum(["NOT_FOUND"]),
   message: z.string(),
 });
 
-export const schemaPetType = z.enum(['dog', 'cat', 'fish', 'bird', 'reptile']);
+export const schemaPetType = z.enum(["dog", "cat", "fish", "bird", "reptile"]);
 
 export const schemaPet = z.interface({
   id: z.int32(),
@@ -22,7 +22,7 @@ export const schemaPet = z.interface({
 });
 
 export const schemaValidationError = z.interface({
-  code: z.enum(['VALIDATION_ERROR']),
+  code: z.enum(["VALIDATION_ERROR"]),
   message: z.string(),
   details: z.array(z.string()),
 });

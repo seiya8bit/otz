@@ -6,24 +6,24 @@ See [Built-in types | TypeSpec](https://typespec.io/docs/language-basics/built-i
 
 These are the mappings from TypeSpec numeric types to Zod:
 
-| TypeSpec Type  |  Zod Type Conversion  |
-|----------------|-----------------------|
-| numeric        | z.number()            |
-| integer        | z.number()            |
-| float          | z.number()            |
-| int64          | z.number().int()      |
-| int32          | z.number().int()      |
-| int16          | z.number().int()      |
-| int8           | z.number().int()      |
-| safeint        | z.number().int()      |
-| uint64         | z.number().int()      |
-| uint32         | z.number().int()      |
-| uint16         | z.number().int()      |
-| uint8          | z.number().int()      |
-| float32        | z.number()            |
-| float64        | z.number()            |
-| decimal        | z.number()            |
-| decimal128     | z.number()            |
+| TypeSpec Type | Zod Type Conversion |
+| ------------- | ------------------- |
+| numeric       | z.number()          |
+| integer       | z.number()          |
+| float         | z.number()          |
+| int64         | z.number().int()    |
+| int32         | z.number().int()    |
+| int16         | z.number().int()    |
+| int8          | z.number().int()    |
+| safeint       | z.number().int()    |
+| uint64        | z.number().int()    |
+| uint32        | z.number().int()    |
+| uint16        | z.number().int()    |
+| uint8         | z.number().int()    |
+| float32       | z.number()          |
+| float64       | z.number()          |
+| decimal       | z.number()          |
+| decimal128    | z.number()          |
 
 Example TypeSpec:
 
@@ -67,16 +67,16 @@ export const schemaNumericTypes = z.object({
   float32Property: z.number(),
   float64Property: z.number(),
   decimalProperty: z.number(),
-  decimal128Property: z.number()
-})
+  decimal128Property: z.number(),
+});
 ```
 
 ## Date and Time types
 
 These types involve conversions that consider date and time formatting:
 
-| TypeSpec Type  |  Zod Type Conversion  |
-|----------------|-----------------------|
+| TypeSpec Type  | Zod Type Conversion   |
+| -------------- | --------------------- |
 | plainDate      | z.string().date()     |
 | plainTime      | z.string().time()     |
 | utcDateTime    | z.string().datetime() |
@@ -103,16 +103,16 @@ export const schemaDateAndTimeTypes = z.object({
   plainTimeProperty: z.string().time(),
   utcDateTimeProperty: z.string().datetime(),
   offsetDateTimeProperty: z.string().datetime(),
-  durationProperty: z.string().duration()
-})
+  durationProperty: z.string().duration(),
+});
 ```
 
 ## Other core types
 
 These are additional core types and their mappings:
 
-| TypeSpec Type     |  Zod Type Conversion                           |
-|-------------------|------------------------------------------------|
+| TypeSpec Type     | Zod Type Conversion                            |
+| ----------------- | ---------------------------------------------- |
 | bytes             | Not supported but it generated as z.string()   |
 | string            | z.string()                                     |
 | boolean           | z.boolean()                                    |
@@ -149,17 +149,17 @@ export const schemaOtherCoreTypes = z.object({
   nullProperty: z.unknown(),
   ArrayProperty: z.array(z.number()),
   recordProperty: z.record(z.string(), z.number()),
-  unknownProperty: z.unknown()
-})
+  unknownProperty: z.unknown(),
+});
 ```
 
 ## String types
 
 The tool also supports string-specific types and their conversions:
 
-| TypeSpec Type  |  Zod Type Conversion |
-|----------------|----------------------|
-| url            | z.string().url()     |
+| TypeSpec Type | Zod Type Conversion |
+| ------------- | ------------------- |
+| url           | z.string().url()    |
 
 Example TypeSpec:
 
@@ -173,8 +173,8 @@ Generated Zod schema:
 
 ```ts
 export const schemaStringTypes = z.object({
-  urlProperty: z.string().url()
-})
+  urlProperty: z.string().url(),
+});
 ```
 
 ## Supported TypeSpec Decorators
@@ -182,7 +182,7 @@ export const schemaStringTypes = z.object({
 These decorators in TypeSpec can be converted to specific constraints in Zod schemas:
 
 | TypeSpec Decorator  | Zod Type Conversion |
-|---------------------|---------------------|
+| ------------------- | ------------------- |
 | @minItems()         | .min()              |
 | @maxItems()         | .max()              |
 | @minLength()        | .min()              |
@@ -221,8 +221,8 @@ export const schemaTypeSpecDecorators = z.object({
   items: z.array(z.string()).min(1).max(5),
   name: z.string().min(1).max(5),
   age: z.number().int().gte(1).lte(5),
-  count: z.number().int().gt(1).lt(5)
-})
+  count: z.number().int().gt(1).lt(5),
+});
 ```
 
 ## Supported TypeSpec Format Decorators
@@ -230,7 +230,7 @@ export const schemaTypeSpecDecorators = z.object({
 These format decorators in TypeSpec can be converted to specific constraints in Zod schemas:
 
 | TypeSpec Format      | Zod Type Conversion |
-|----------------------|---------------------|
+| -------------------- | ------------------- |
 | @format("date-time") | .datetime()         |
 | @format("date")      | .date()             |
 | @format("time")      | .time()             |
@@ -263,6 +263,6 @@ Generated Zod schema:
 ```ts
 export const schemaExtendedSyntaxForDocDecorator = z.object({
   // Username
-  name: z.string().min(2, { message: 'Must be 2 or more characters long' })
-})
+  name: z.string().min(2, { message: "Must be 2 or more characters long" }),
+});
 ```

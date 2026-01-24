@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from "zod";
 
 export const schemaModelsCategory = z.object({
   id: z.string().cuid2(),
@@ -164,7 +164,7 @@ export const schemaModelsUserUpdate = z.object({
 
 export const schemaUtilsCuid2 = z.string().cuid2();
 
-export const schemaVersions = z.enum(['v1']);
+export const schemaVersions = z.enum(["v1"]);
 
 export const pathCategoriesGet = z.object({
   id: z.string().cuid2(),
@@ -203,16 +203,16 @@ export const pathUsersUpdate = z.object({
 });
 
 export const queryCategoriesList = z.object({
-  limit: z.string().optional().default('20'),
-  offset: z.string().optional().default('0'),
+  limit: z.string().optional().default("20"),
+  offset: z.string().optional().default("0"),
 });
 
 export const queryPostsList = z.object({
-  limit: z.string().optional().default('20'),
-  offset: z.string().optional().default('0'),
+  limit: z.string().optional().default("20"),
+  offset: z.string().optional().default("0"),
 });
 
 export const queryUsersList = z.object({
-  limit: z.string().optional().default('20'),
-  offset: z.string().optional().default('0'),
+  limit: z.string().optional().default("20"),
+  offset: z.string().optional().default("0"),
 });

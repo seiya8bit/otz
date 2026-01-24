@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from "zod";
 
 export const schemaNumericTypes = z.interface({
   numericProperty: z.number().default(0),

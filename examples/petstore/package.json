@@ -1,19 +1,19 @@
 {
   "name": "petstore",
-  "type": "module",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "scripts": {
     "gen": "otz -i ./output/openapi.yaml -o ./gen/openapi.ts -c -p -q -n optional"
   },
-  "peerDependencies": {
+  "devDependencies": {
+    "@seiya8bit/otz": "latest",
     "@typespec/compiler": "latest",
     "@typespec/http": "latest",
     "@typespec/openapi3": "latest",
     "@typespec/rest": "latest"
   },
-  "devDependencies": {
-    "@seiya8bit/otz": "latest",
+  "peerDependencies": {
     "@typespec/compiler": "latest",
     "@typespec/http": "latest",
     "@typespec/openapi3": "latest",

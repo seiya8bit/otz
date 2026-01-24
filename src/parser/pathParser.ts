@@ -1,33 +1,17 @@
-import camelCase from 'camelcase';
-import consola from 'consola';
-import type {
-  OperationObject,
-  PathsObject,
-  SchemaObject,
-} from 'openapi3-ts/oas31';
-import type { Node } from 'typescript';
-import c from '../constants.js';
-import ast from './ast.js';
+import camelCase from "camelcase";
+import consola from "consola";
+import type { OperationObject, PathsObject, SchemaObject } from "openapi3-ts/oas31";
+import type { Node } from "typescript";
+import c from "../constants.js";
+import ast from "./ast.js";
 
 export class PathParser {
-  private methods = [
-    'get',
-    'put',
-    'post',
-    'delete',
-    'options',
-    'head',
-    'patch',
-    'trace',
-  ];
+  private methods = ["get", "put", "post", "delete", "options", "head", "patch", "trace"];
 
-  private toSchemas(
-    operationObject: OperationObject,
-    inType: 'path' | 'query',
-  ) {
+  private toSchemas(operationObject: OperationObject, inType: "path" | "query") {
     const parameters = operationObject.parameters ?? [];
     const schema: SchemaObject = {
-      type: 'object',
+      type: "object",
       properties: {},
       required: [],
     };
@@ -37,10 +21,7 @@ export class PathParser {
 
     for (const parameter of parameters) {
       if (!ast.isParameterObject(parameter)) {
-        consola.warn(
-          '[PathParser]: ReferenceObject is not supported.',
-          parameter.$ref,
-        );
+        consola.warn("[PathParser]: ReferenceObject is not supported.", parameter.$ref);
         continue;
       }
       if (parameter.schema && parameter.in === inType) {
@@ -60,15 +41,12 @@ export class PathParser {
     for (const [_path, pathItemObject] of Object.entries(pathsObject)) {
       for (const method of this.methods) {
         const key = method as keyof typeof pathItemObject;
-        const operationObject: OperationObject | undefined =
-          pathItemObject[key];
+        const operationObject: OperationObject | undefined = pathItemObject[key];
         if (!operationObject) {
           continue;
         }
-        const operationId = ast.toValidIdentifier(
-          operationObject.operationId ?? '',
-        );
-        const schema = this.toSchemas(operationObject, 'path');
+        const operationId = ast.toValidIdentifier(operationObject.operationId ?? "");
+        const schema = this.toSchemas(operationObject, "path");
         if (schema) {
           const statement = ast.createZodVariableStatement(
             camelCase(`${c.PATH_PREFIX}_${operationId}`),
@@ -87,15 +65,12 @@ export class PathParser {
     for (const [_path, pathItemObject] of Object.entries(pathsObject)) {
       for (const method of this.methods) {
         const key = method as keyof typeof pathItemObject;
-        const operationObject: OperationObject | undefined =
-          pathItemObject[key];
+        const operationObject: OperationObject | undefined = pathItemObject[key];
         if (!operationObject) {
           continue;
         }
-        const operationId = ast.toValidIdentifier(
-          operationObject.operationId ?? '',
-        );
-        const schema = this.toSchemas(operationObject, 'query');
+        const operationId = ast.toValidIdentifier(operationObject.operationId ?? "");
+        const schema = this.toSchemas(operationObject, "query");
         if (schema) {
           const statement = ast.createZodVariableStatement(
             camelCase(`${c.QUERY_PREFIX}_${operationId}`),

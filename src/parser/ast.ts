@@ -1,45 +1,40 @@
-import { EOL } from 'node:os';
-import camelCase from 'camelcase';
-import consola from 'consola';
+import { EOL } from "node:os";
+import camelCase from "camelcase";
+import consola from "consola";
 import type {
   ParameterObject,
   ReferenceObject,
   SchemaObject,
   SchemaObjectType,
-} from 'openapi3-ts/oas31';
-import { isReferenceObject, isSchemaObject } from 'openapi3-ts/oas31';
-import type {
-  CallExpression,
-  Identifier,
-  Node,
-  ObjectLiteralElementLike,
-} from 'typescript';
-import * as ts from 'typescript';
-import c from '../constants.js';
-import { getGlobalOptions } from '../globals.js';
-import helper from './helper.js';
+} from "openapi3-ts/oas31";
+import { isReferenceObject, isSchemaObject } from "openapi3-ts/oas31";
+import type { CallExpression, Identifier, Node, ObjectLiteralElementLike } from "typescript";
+import * as ts from "typescript";
+import c from "../constants.js";
+import { getGlobalOptions } from "../globals.js";
+import helper from "./helper.js";
 
 type NullableSchemaObject = SchemaObject & { nullable: boolean };
 
 const _zodBaseTypes = [
-  'string',
-  'number',
-  'bigint',
-  'boolean',
-  'date',
-  'symbol',
-  'undefined',
-  'null',
-  'void',
-  'any',
-  'unknown',
-  'never',
-  'array',
-  'enum',
-  'object',
-  'interface',
-  'union',
-  'record',
+  "string",
+  "number",
+  "bigint",
+  "boolean",
+  "date",
+  "symbol",
+  "undefined",
+  "null",
+  "void",
+  "any",
+  "unknown",
+  "never",
+  "array",
+  "enum",
+  "object",
+  "interface",
+  "union",
+  "record",
 ] as const;
 
 /**
@@ -54,13 +49,13 @@ const _zodBaseTypes = [
  * @see https://v4.zod.dev/api#numbers
  */
 const _zodNumberTypes = [
-  'int',
-  'int32',
-  'int64',
-  'float32',
-  'float64',
-  'uint32',
-  'uint64',
+  "int",
+  "int32",
+  "int64",
+  "float32",
+  "float64",
+  "uint32",
+  "uint64",
 ] as const;
 
 /**
@@ -74,29 +69,29 @@ const _zodNumberTypes = [
  * @see https://v4.zod.dev/api#string-formats
  */
 const _zodStringTypes = [
-  'email',
-  'uuid',
-  'uuidv4',
-  'uuidv6',
-  'uuidv7',
-  'uri',
-  'url',
-  'emoji', // validates a single emoji character
-  'base64',
-  'base64url',
-  'nanoid',
-  'cuid',
-  'cuid2',
-  'ulid',
-  'guid',
-  'ipv4',
-  'ipv6',
-  'cidrv4', // ipv4 CIDR block
-  'cidrv6', // ipv6 CIDR block
-  'iso.date',
-  'iso.time',
-  'iso.datetime',
-  'iso.duration',
+  "email",
+  "uuid",
+  "uuidv4",
+  "uuidv6",
+  "uuidv7",
+  "uri",
+  "url",
+  "emoji", // validates a single emoji character
+  "base64",
+  "base64url",
+  "nanoid",
+  "cuid",
+  "cuid2",
+  "ulid",
+  "guid",
+  "ipv4",
+  "ipv6",
+  "cidrv4", // ipv4 CIDR block
+  "cidrv6", // ipv6 CIDR block
+  "iso.date",
+  "iso.time",
+  "iso.datetime",
+  "iso.duration",
 ] as const;
 
 /**
@@ -137,12 +132,10 @@ type ZodType =
  */
 function toValidIdentifier(str: string) {
   if (!str) {
-    return '_';
+    return "_";
   }
-  let result = str.replace(/^[^a-z_$]/i, (match) =>
-    /\d/.test(match) ? `_${match}` : '_',
-  );
-  result = result.replace(/[^\w$]/g, '_');
+  let result = str.replace(/^[^a-z_$]/i, (match) => (/\d/.test(match) ? `_${match}` : "_"));
+  result = result.replace(/[^\w$]/g, "_");
 
   if (c.TS_RESERVED_KEYWORDS.includes(result)) {
     result = `_${result}`;
@@ -167,12 +160,10 @@ function toValidIdentifier(str: string) {
  * as the base path. If the reference doesn't follow this convention, a warning will be logged.
  */
 function getSchemaNameFromRef($ref: string) {
-  if (!$ref.startsWith('#/components/schemas')) {
-    consola.warn(
-      '$ref does not start with the expected path `#/components/schemas`.',
-    );
+  if (!$ref.startsWith("#/components/schemas")) {
+    consola.warn("$ref does not start with the expected path `#/components/schemas`.");
   }
-  return $ref.split('/').pop() ?? '';
+  return $ref.split("/").pop() ?? "";
 }
 
 /**
@@ -192,56 +183,52 @@ function createZodImportAst() {
       false,
       undefined,
       ts.factory.createNamedImports([
-        ts.factory.createImportSpecifier(
-          false,
-          undefined,
-          ts.factory.createIdentifier('z'),
-        ),
+        ts.factory.createImportSpecifier(false, undefined, ts.factory.createIdentifier("z")),
       ]),
     ),
-    ts.factory.createStringLiteral('zod'),
+    ts.factory.createStringLiteral("zod"),
     undefined,
   );
 }
 
 const numberFormatMap: { [key: string]: (typeof _zodNumberTypes)[number] } = {
-  int: 'int',
-  integer: 'int',
-  int32: 'int32',
-  float: 'float32',
-  float32: 'float32',
-  double: 'float64',
-  float64: 'float64',
-  uint8: 'int',
-  uint16: 'int',
-  uint32: 'uint32',
-  uint64: 'uint64',
+  int: "int",
+  integer: "int",
+  int32: "int32",
+  float: "float32",
+  float32: "float32",
+  double: "float64",
+  float64: "float64",
+  uint8: "int",
+  uint16: "int",
+  uint32: "uint32",
+  uint64: "uint64",
 };
 
 const stringFormatMap: { [key: string]: (typeof _zodStringTypes)[number] } = {
-  email: 'email',
-  uuid: 'uuid',
-  uuidv4: 'uuidv4',
-  uuidv6: 'uuidv6',
-  uuidv7: 'uuidv7',
-  uri: 'url',
-  url: 'url',
-  emoji: 'emoji',
-  base64: 'base64',
-  base64url: 'base64url',
-  nanoid: 'nanoid',
-  cuid: 'cuid',
-  cuid2: 'cuid2',
-  ulid: 'ulid',
-  guid: 'guid',
-  ipv4: 'ipv4',
-  ipv6: 'ipv6',
-  cidrv4: 'cidrv4',
-  cidrv6: 'cidrv6',
-  date: 'iso.date',
-  time: 'iso.time',
-  'date-time': 'iso.datetime',
-  duration: 'iso.duration',
+  email: "email",
+  uuid: "uuid",
+  uuidv4: "uuidv4",
+  uuidv6: "uuidv6",
+  uuidv7: "uuidv7",
+  uri: "url",
+  url: "url",
+  emoji: "emoji",
+  base64: "base64",
+  base64url: "base64url",
+  nanoid: "nanoid",
+  cuid: "cuid",
+  cuid2: "cuid2",
+  ulid: "ulid",
+  guid: "guid",
+  ipv4: "ipv4",
+  ipv6: "ipv6",
+  cidrv4: "cidrv4",
+  cidrv6: "cidrv6",
+  date: "iso.date",
+  time: "iso.time",
+  "date-time": "iso.datetime",
+  duration: "iso.duration",
 };
 
 /**
@@ -262,7 +249,7 @@ const stringFormatMap: { [key: string]: (typeof _zodStringTypes)[number] } = {
  */
 function createZodPropertyAccessAst(type: ZodType) {
   return ts.factory.createPropertyAccessExpression(
-    ts.factory.createIdentifier('z'),
+    ts.factory.createIdentifier("z"),
     ts.factory.createIdentifier(type),
   );
 }
@@ -295,27 +282,21 @@ function createZodSchemaAst(
   const createBaseExpression = () => {
     // Enum type
     if (object.enum) {
-      return ts.factory.createCallExpression(
-        createZodPropertyAccessAst('enum'),
-        undefined,
-        [
-          ts.factory.createArrayLiteralExpression(
-            object.enum.map((e) => ts.factory.createStringLiteral(String(e))),
-            false,
-          ),
-        ],
-      );
+      return ts.factory.createCallExpression(createZodPropertyAccessAst("enum"), undefined, [
+        ts.factory.createArrayLiteralExpression(
+          object.enum.map((e) => ts.factory.createStringLiteral(String(e))),
+          false,
+        ),
+      ]);
     }
     // Union type
     if (object.anyOf || object.oneOf) {
       const target = [...(object?.anyOf ?? []), ...(object?.oneOf ?? [])];
       const unionTypes = target.map((object) => createZodSchemaAst(object));
 
-      return ts.factory.createCallExpression(
-        createZodPropertyAccessAst('union'),
-        undefined,
-        [ts.factory.createArrayLiteralExpression(unionTypes, false)],
-      );
+      return ts.factory.createCallExpression(createZodPropertyAccessAst("union"), undefined, [
+        ts.factory.createArrayLiteralExpression(unionTypes, false),
+      ]);
     }
     // Handle type as array (union of types)
     if (Array.isArray(object.type)) {
@@ -330,84 +311,60 @@ function createZodSchemaAst(
         return createZodSchemaAst(tempSchema);
       });
 
-      return ts.factory.createCallExpression(
-        createZodPropertyAccessAst('union'),
-        undefined,
-        [ts.factory.createArrayLiteralExpression(unionTypes, false)],
-      );
+      return ts.factory.createCallExpression(createZodPropertyAccessAst("union"), undefined, [
+        ts.factory.createArrayLiteralExpression(unionTypes, false),
+      ]);
     }
     // Null type
     if (hasNullableProperty(object) && !object.type) {
-      return ts.factory.createCallExpression(
-        createZodPropertyAccessAst('null'),
-        undefined,
-        [],
-      );
+      return ts.factory.createCallExpression(createZodPropertyAccessAst("null"), undefined, []);
     }
     // Extended notation for description
     if (isDocExtendedNotation(object.description)) {
-      const schemaExpression = extractZodSchemaFromDescription(
-        object.description,
-      );
+      const schemaExpression = extractZodSchemaFromDescription(object.description);
       return ts.factory.createIdentifier(schemaExpression);
     }
 
     // Basic types
     switch (object.type) {
-      case 'array':
-        return ts.factory.createCallExpression(
-          createZodPropertyAccessAst('array'),
-          undefined,
-          [
-            object.items
-              ? createZodSchemaAst(object.items)
-              : createZodPropertyAccessAst('unknown'),
-          ],
-        );
-      case 'object': {
+      case "array":
+        return ts.factory.createCallExpression(createZodPropertyAccessAst("array"), undefined, [
+          object.items ? createZodSchemaAst(object.items) : createZodPropertyAccessAst("unknown"),
+        ]);
+      case "object": {
         const properties = object.properties
           ? Object.entries(object.properties).map(([name, child]) => {
               const required = object.required?.includes(name) ?? false;
               return createZodPropertyAssignmentAst(name, child, required);
             })
           : [];
-        return ts.factory.createCallExpression(
-          createZodPropertyAccessAst('interface'),
-          undefined,
-          [ts.factory.createObjectLiteralExpression(properties, true)],
-        );
+        return ts.factory.createCallExpression(createZodPropertyAccessAst("interface"), undefined, [
+          ts.factory.createObjectLiteralExpression(properties, true),
+        ]);
       }
-      case 'integer':
-      case 'number': {
-        const format = object.format ?? '';
-        const type = numberFormatMap[format] || 'number';
+      case "integer":
+      case "number": {
+        const format = object.format ?? "";
+        const type = numberFormatMap[format] || "number";
 
-        return ts.factory.createCallExpression(
-          createZodPropertyAccessAst(type),
-          undefined,
-          [],
-        );
+        return ts.factory.createCallExpression(createZodPropertyAccessAst(type), undefined, []);
       }
-      case 'boolean':
-      case 'null':
+      case "boolean":
+      case "null":
         return ts.factory.createCallExpression(
           createZodPropertyAccessAst(object.type),
           undefined,
           [],
         );
-      case 'string': {
-        const format = object.format ?? '';
-        const type = stringFormatMap[format] || 'string';
+      case "string": {
+        const format = object.format ?? "";
+        const type = stringFormatMap[format] || "string";
 
-        return ts.factory.createCallExpression(
-          createZodPropertyAccessAst(type),
-          undefined,
-          [],
-        );
+        return ts.factory.createCallExpression(createZodPropertyAccessAst(type), undefined, []);
       }
       default:
         return ts.factory.createCallExpression(
-          createZodPropertyAccessAst('unknown'),
+          createZodPropertyAccessAst("unknown"),
           undefined,
           [],
         );
@@ -465,22 +422,16 @@ function createZodPropertyAssignmentAst(
       ts.factory.createBlock(
         [
           ts.factory.createReturnStatement(
-            ts.factory.createIdentifier(
-              camelCase(`${c.SCHEMA_PREFIX}_${name}`),
-            ),
+            ts.factory.createIdentifier(camelCase(`${c.SCHEMA_PREFIX}_${name}`)),
           ),
         ],
         true,
       ),
     );
-    return applyComment(description, 'single', node);
+    return applyComment(description, "single", node);
   }
   // For arrays with items that are references, also use getters
-  else if (
-    object.type === 'array' &&
-    object.items &&
-    isReferenceObject(object.items)
-  ) {
+  else if (object.type === "array" && object.items && isReferenceObject(object.items)) {
     const refName = getSchemaNameFromRef(object.items.$ref);
     const node = ts.factory.createGetAccessorDeclaration(
       undefined,
@@ -490,27 +441,21 @@ function createZodPropertyAssignmentAst(
       ts.factory.createBlock(
         [
           ts.factory.createReturnStatement(
-            ts.factory.createCallExpression(
-              createZodPropertyAccessAst('array'),
-              undefined,
-              [
-                ts.factory.createIdentifier(
-                  camelCase(`${c.SCHEMA_PREFIX}_${refName}`),
-                ),
-              ],
-            ),
+            ts.factory.createCallExpression(createZodPropertyAccessAst("array"), undefined, [
+              ts.factory.createIdentifier(camelCase(`${c.SCHEMA_PREFIX}_${refName}`)),
+            ]),
           ),
         ],
         true,
       ),
     );
-    return applyComment(description, 'single', node);
+    return applyComment(description, "single", node);
   } else {
     const node = ts.factory.createPropertyAssignment(
       propertyName,
       createZodSchemaAst(object, required),
     );
-    return applyComment(description, 'single', node);
+    return applyComment(description, "single", node);
   }
 }
 
@@ -529,10 +474,7 @@ function createZodPropertyAssignmentAst(
  * })
  * ```
  */
-function createZodVariableStatement(
-  variableName: string,
-  object: SchemaObject | ReferenceObject,
-) {
+function createZodVariableStatement(variableName: string, object: SchemaObject | ReferenceObject) {
   const statement = ts.factory.createVariableStatement(
     [ts.factory.createToken(ts.SyntaxKind.ExportKeyword)],
     ts.factory.createVariableDeclarationList(
@@ -549,7 +491,7 @@ function createZodVariableStatement(
   );
   const description = removeZodSchemaFromDescription(object.description);
 
-  return applyComment(description, 'single', statement);
+  return applyComment(description, "single", statement);
 }
 
 /**
@@ -559,10 +501,7 @@ function createZodVariableStatement(
  * @param callExpression - The existing call expression.
  * @returns A new CallExpression with the default value applied.
  */
-function applyDefaultToZodExpression(
-  object: SchemaObject,
-  callExpression: CallExpression,
-) {
+function applyDefaultToZodExpression(object: SchemaObject, callExpression: CallExpression) {
   const defaultValue = object.default;
   if (defaultValue === undefined) {
     return callExpression;
@@ -581,20 +520,20 @@ function applyDefaultToZodExpression(
     }
 
     switch (typeof value) {
-      case 'string': {
+      case "string": {
         if (helper.isBigIntLiteral(value)) {
           return ts.factory.createBigIntLiteral(value);
         }
 
         return ts.factory.createStringLiteral(value);
       }
-      case 'number':
+      case "number":
         return ts.factory.createNumericLiteral(value);
-      case 'bigint':
+      case "bigint":
         return ts.factory.createBigIntLiteral(String(value));
-      case 'boolean':
+      case "boolean":
         return value ? ts.factory.createTrue() : ts.factory.createFalse();
-      case 'object': {
+      case "object": {
         const properties: ObjectLiteralElementLike[] = Object.keys(
           value as Record<string, unknown>,
         ).map((key) => {
@@ -615,7 +554,7 @@ function applyDefaultToZodExpression(
   return ts.factory.createCallExpression(
     ts.factory.createPropertyAccessExpression(
       callExpression,
-      ts.factory.createIdentifier('default'),
+      ts.factory.createIdentifier("default"),
     ),
     undefined,
     [argumentNode],
@@ -629,10 +568,7 @@ function applyDefaultToZodExpression(
  * @param callExpression - The current call expression.
  * @returns The modified CallExpression.
  */
-function applyRequiredToZodExpression(
-  required: boolean,
-  callExpression: CallExpression,
-) {
+function applyRequiredToZodExpression(required: boolean, callExpression: CallExpression) {
   if (required) {
     return callExpression;
   }
@@ -655,10 +591,7 @@ function applyRequiredToZodExpression(
  * @param callExpression The Zod call expression to modify
  * @returns Modified call expression with nullable method if applicable
  */
-function applyNullableToZodExpression(
-  object: SchemaObject,
-  callExpression: CallExpression,
-) {
+function applyNullableToZodExpression(object: SchemaObject, callExpression: CallExpression) {
   const hasType = object.type !== undefined;
   const isNullable = hasNullableProperty(object) && object.nullable;
 
@@ -684,17 +617,14 @@ function applyNullableToZodExpression(
  * @param callExpression - The existing call expression.
  * @returns A new CallExpression with the constraints applied.
  */
-function applyConstraintsToZodExpression(
-  object: SchemaObject,
-  callExpression: CallExpression,
-) {
+function applyConstraintsToZodExpression(object: SchemaObject, callExpression: CallExpression) {
   const constraints = [
-    { prop: 'minItems', method: 'min' },
-    { prop: 'maxItems', method: 'max' },
-    { prop: 'minLength', method: 'min' },
-    { prop: 'maxLength', method: 'max' },
-    { prop: 'minimum', method: object.exclusiveMinimum ? 'gt' : 'gte' },
-    { prop: 'maximum', method: object.exclusiveMaximum ? 'lt' : 'lte' },
+    { prop: "minItems", method: "min" },
+    { prop: "maxItems", method: "max" },
+    { prop: "minLength", method: "min" },
+    { prop: "maxLength", method: "max" },
+    { prop: "minimum", method: object.exclusiveMinimum ? "gt" : "gte" },
+    { prop: "maximum", method: object.exclusiveMaximum ? "lt" : "lte" },
   ];
 
   let currentExpression = callExpression;
@@ -723,10 +653,7 @@ function applyConstraintsToZodExpression(
  * @param callExpression - The existing Zod call expression that may be merged with additional schemas.
  * @returns A new CallExpression representing the result of merging the provided schemas.
  */
-function applyMergeToZodExpression(
-  object: SchemaObject,
-  callExpression: CallExpression,
-) {
+function applyMergeToZodExpression(object: SchemaObject, callExpression: CallExpression) {
   const allOf = object.allOf;
   if (!allOf?.length) {
     return callExpression;
@@ -740,7 +667,7 @@ function applyMergeToZodExpression(
       mergedExpression = ts.factory.createCallExpression(
         ts.factory.createPropertyAccessExpression(
           mergedExpression,
-          ts.factory.createIdentifier('merge'),
+          ts.factory.createIdentifier("merge"),
         ),
         undefined,
         [schemaExpression],
@@ -762,23 +689,19 @@ function applyMergeToZodExpression(
  * @param node - The TypeScript AST node to which the comment will be applied.
  * @returns The modified AST node with the comment applied.
  */
-function applyComment<T extends Node>(
-  comment: string,
-  line: 'single' | 'multiple',
-  node: T,
-) {
+function applyComment<T extends Node>(comment: string, line: "single" | "multiple", node: T) {
   if (!comment) {
     return node;
   }
   const kind =
-    line === 'single'
+    line === "single"
       ? ts.SyntaxKind.SingleLineCommentTrivia
       : ts.SyntaxKind.MultiLineCommentTrivia;
 
   const text =
-    line === 'single'
-      ? ` ${comment.replace(/\r?\n|\r/g, '')}`
-      : ` ${comment.replace(/\*\//g, '*\\/')}`;
+    line === "single"
+      ? ` ${comment.replace(/\r?\n|\r/g, "")}`
+      : ` ${comment.replace(/\*\//g, "*\\/")}`;
 
   return ts.addSyntheticLeadingComment(node, kind, text, true);
 }
@@ -797,9 +720,7 @@ function applyComment<T extends Node>(
  * @returns True if the schema contains any reference objects, false otherwise
  */
 function hasReferenceObject(object: SchemaObject): boolean {
-  const checkForReferences = (
-    schema: SchemaObject | ReferenceObject,
-  ): boolean => {
+  const checkForReferences = (schema: SchemaObject | ReferenceObject): boolean => {
     if (isReferenceObject(schema)) {
       return true;
     }
@@ -821,10 +742,7 @@ function hasReferenceObject(object: SchemaObject): boolean {
           if (checkForReferences(prop)) return true;
         }
       }
-      if (
-        schema.additionalProperties &&
-        typeof schema.additionalProperties !== 'boolean'
-      ) {
+      if (schema.additionalProperties && typeof schema.additionalProperties !== "boolean") {
         if (checkForReferences(schema.additionalProperties)) {
           return true;
         }
@@ -856,7 +774,7 @@ function isObjectExpression(callExpression: CallExpression) {
   const kind = callExpression.expression.kind;
   // biome-ignore lint/suspicious/noExplicitAny: Allow unsafe access to name.text on PropertyAccessExpression
   const text = (callExpression.expression as any)?.name?.text;
-  return kind === ts.SyntaxKind.PropertyAccessExpression && text === 'object';
+  return kind === ts.SyntaxKind.PropertyAccessExpression && text === "object";
 }
 
 /**
@@ -870,7 +788,7 @@ function isDocExtendedNotation(description: string | undefined) {
   if (!description) {
     return false;
   }
-  return description.split('zod: ').length >= 2;
+  return description.split("zod: ").length >= 2;
 }
 
 /**
@@ -883,9 +801,7 @@ function isDocExtendedNotation(description: string | undefined) {
  * @param object - The object to check, which can be either a ReferenceObject or a ParameterObject.
  * @returns True if the object is a ParameterObject; otherwise, false.
  */
-function isParameterObject(
-  object: ReferenceObject | ParameterObject,
-): object is ParameterObject {
+function isParameterObject(object: ReferenceObject | ParameterObject): object is ParameterObject {
   return !isReferenceObject(object);
 }
 
@@ -909,7 +825,7 @@ function hasNullableProperty(
   if (nsObject.nullable !== undefined) {
     return true;
   }
-  if (Array.isArray(nsObject.type) && nsObject.type.includes('null')) {
+  if (Array.isArray(nsObject.type) && nsObject.type.includes("null")) {
     return true;
   }
   return false;
@@ -930,8 +846,8 @@ function hasNullableProperty(
  * ```
  */
 function extractZodSchemaFromDescription(description: string | undefined) {
-  const parts = description?.split('zod: ') ?? '';
-  return parts.length < 2 ? '' : parts[1].trim();
+  const parts = description?.split("zod: ") ?? "";
+  return parts.length < 2 ? "" : parts[1].trim();
 }
 
 /**
@@ -948,7 +864,7 @@ function extractZodSchemaFromDescription(description: string | undefined) {
  * ```
  */
 function removeZodSchemaFromDescription(description: string | undefined) {
-  return description?.split('zod: ')[0].trim() ?? '';
+  return description?.split("zod: ")[0].trim() ?? "";
 }
 
 /**
@@ -959,16 +875,8 @@ function removeZodSchemaFromDescription(description: string | undefined) {
  */
 function printAst(ast: Node[]) {
   const printer = ts.createPrinter({ newLine: ts.NewLineKind.LineFeed });
-  const file = ts.createSourceFile(
-    '',
-    '',
-    ts.ScriptTarget.Latest,
-    false,
-    ts.ScriptKind.TS,
-  );
-  const result = ast.map((node) =>
-    printer.printNode(ts.EmitHint.Unspecified, node, file),
-  );
+  const file = ts.createSourceFile("", "", ts.ScriptTarget.Latest, false, ts.ScriptKind.TS);
+  const result = ast.map((node) => printer.printNode(ts.EmitHint.Unspecified, node, file));
   return result.join(EOL + EOL);
 }
 

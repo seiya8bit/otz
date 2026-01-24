@@ -1,14 +1,10 @@
-import camelCase from 'camelcase';
-import { Graph, topologicalSort } from 'graph-data-structure';
-import type {
-  ComponentsObject,
-  ReferenceObject,
-  SchemaObject,
-} from 'openapi3-ts/oas31';
-import { isReferenceObject, isSchemaObject } from 'openapi3-ts/oas31';
-import type { Node } from 'typescript';
-import c from '../constants.js';
-import ast from './ast.js';
+import camelCase from "camelcase";
+import { Graph, topologicalSort } from "graph-data-structure";
+import type { ComponentsObject, ReferenceObject, SchemaObject } from "openapi3-ts/oas31";
+import { isReferenceObject, isSchemaObject } from "openapi3-ts/oas31";
+import type { Node } from "typescript";
+import c from "../constants.js";
+import ast from "./ast.js";
 
 export class ComponentParser {
   private graph = new Graph();
@@ -37,10 +33,7 @@ export class ComponentParser {
   }
 
   public sortByDependencies(components: ComponentsObject) {
-    const traverse = (
-      parentName: string,
-      child: SchemaObject | ReferenceObject,
-    ) => {
+    const traverse = (parentName: string, child: SchemaObject | ReferenceObject) => {
       if (isReferenceObject(child)) {
         const childName = ast.getSchemaNameFromRef(child.$ref);
         if (parentName !== childName) {
@@ -70,9 +63,7 @@ export class ComponentParser {
     return topologicalSort(this.graph).reverse();
   }
 
-  private getChildrenOfSchemaObject(
-    object: SchemaObject,
-  ): (SchemaObject | ReferenceObject)[] {
+  private getChildrenOfSchemaObject(object: SchemaObject): (SchemaObject | ReferenceObject)[] {
     const allOf = object.allOf ?? [];
     const anyOf = object.anyOf ?? [];
     const oneOf = object.oneOf ?? [];
@@ -80,7 +71,7 @@ export class ComponentParser {
 
     let properties: (SchemaObject | ReferenceObject)[] = [];
     if (object.properties) {
-      properties = [...Object.values(object.properties)];
+      properties = Object.values(object.properties);
 
       for (const prop of Object.values(object.properties)) {
         if (isSchemaObject(prop)) {
@@ -99,10 +90,7 @@ export class ComponentParser {
           if (prop.oneOf) {
             properties.push(...prop.oneOf);
           }
-          if (
-            prop.additionalProperties &&
-            typeof prop.additionalProperties !== 'boolean'
-          ) {
+          if (prop.additionalProperties && typeof prop.additionalProperties !== "boolean") {
             properties.push(prop.additionalProperties);
           }
         }
@@ -110,18 +98,11 @@ export class ComponentParser {
     }
 
     const additionalProperties = object.additionalProperties
-      ? typeof object.additionalProperties !== 'boolean'
+      ? typeof object.additionalProperties !== "boolean"
         ? [object.additionalProperties]
         : []
       : [];
 
-    return [
-      ...allOf,
-      ...anyOf,
-      ...oneOf,
-      ...items,
-      ...properties,
-      ...additionalProperties,
-    ];
+    return [...allOf, ...anyOf, ...oneOf, ...items, ...properties, ...additionalProperties];
   }
 }

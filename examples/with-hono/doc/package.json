@@ -1,15 +1,15 @@
 {
   "name": "with-hono",
-  "type": "module",
   "version": "0.1.0",
   "private": true,
-  "peerDependencies": {
+  "type": "module",
+  "devDependencies": {
     "@typespec/compiler": "latest",
     "@typespec/http": "latest",
     "@typespec/openapi3": "latest",
     "@typespec/versioning": "latest"
   },
-  "devDependencies": {
+  "peerDependencies": {
     "@typespec/compiler": "latest",
     "@typespec/http": "latest",
     "@typespec/openapi3": "latest",

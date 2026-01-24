@@ -43,10 +43,10 @@ components:
 ```
 
 ```ts
-export const schemaGenericNumber = z.number()
-export const schemaFloatNumber = z.number()
-export const schemaInt32Integer = z.number().int()
-export const schemaInt64Integer = z.number().int().gt(2).lt(5)
+export const schemaGenericNumber = z.number();
+export const schemaFloatNumber = z.number();
+export const schemaInt32Integer = z.number().int();
+export const schemaInt64Integer = z.number().int().gt(2).lt(5);
 ```
 
 ## `type: string`
@@ -90,10 +90,10 @@ components:
 ```
 
 ```ts
-export const schemaGenericString = z.string().min(2).max(5)
-export const schemaDateTimeString = z.string().datetime()
-export const schemaEmailString = z.string().email()
-export const schemaCuidString = z.string().cuid()
+export const schemaGenericString = z.string().min(2).max(5);
+export const schemaDateTimeString = z.string().datetime();
+export const schemaEmailString = z.string().email();
+export const schemaCuidString = z.string().cuid();
 ```
 
 ## `type: boolean`
@@ -108,15 +108,15 @@ components:
 ```
 
 ```ts
-export const schemaBoolean = z.boolean()
+export const schemaBoolean = z.boolean();
 ```
 
 ## `type: array`
 
-| Keywords     | Generated Zod schemas   |
-| ------------ | ----------------------- |
-| minItems: x | z.array().min(x)       |
-| maxItems: x | z.array().max(x)       |
+| Keywords    | Generated Zod schemas |
+| ----------- | --------------------- |
+| minItems: x | z.array().min(x)      |
+| maxItems: x | z.array().max(x)      |
 
 ```yaml
 components:
@@ -128,7 +128,7 @@ components:
 ```
 
 ```ts
-export const schemaArray = z.array(z.string())
+export const schemaArray = z.array(z.string());
 ```
 
 ## `type: object`
@@ -160,8 +160,8 @@ components:
 export const schemaObject = z.object({
   id: z.number(),
   username: z.string(),
-  name: z.string().optional()
-})
+  name: z.string().optional(),
+});
 ```
 
 <details>
@@ -191,12 +191,15 @@ components:
 export const schemaUser = z.object({
   id: z.number().optional(),
   name: z.string().optional(),
-  contact_info: z.object({
-    email: z.string().email().optional(),
-    phone: z.string().optional()
-  }).optional()
-})
+  contact_info: z
+    .object({
+      email: z.string().email().optional(),
+      phone: z.string().optional(),
+    })
+    .optional(),
+});
 ```
+
 </details>
 
 # Custom validation using description keyword
@@ -222,6 +225,6 @@ components:
 ```ts
 export const schemaStringTypes = z.object({
   // Custom validation
-  CustomValidationString: z.string().min(1, { message: 'Required.' })
-})
+  CustomValidationString: z.string().min(1, { message: "Required." }),
+});
 ```

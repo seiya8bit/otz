@@ -24,12 +24,12 @@
 function isBigIntLiteral(input: string): boolean {
   const numericPart = input.slice(0, -1);
 
-  if (!input.endsWith('n') || numericPart === '' || numericPart === '-') {
+  if (!input.endsWith("n") || numericPart === "" || numericPart === "-") {
     return false;
   }
 
   try {
-    return typeof BigInt(numericPart) === 'bigint';
+    return typeof BigInt(numericPart) === "bigint";
   } catch {
     return false;
   }

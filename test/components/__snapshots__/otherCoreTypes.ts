@@ -1,8 +1,8 @@
-import { z } from 'zod';
+import { z } from "zod";
 
 export const schemaOtherCoreTypes = z.interface({
   bytesProperty: z.string(),
-  stringProperty: z.string().default('default value'),
+  stringProperty: z.string().default("default value"),
   booleanProperty: z.boolean().default(true),
   nullProperty: z.null(),
   ArrayProperty: z.array(z.number()).default([0, 1, 2]),

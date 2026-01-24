@@ -1,5 +1,5 @@
-import { zValidator } from '@hono/zod-validator';
-import { Hono } from 'hono';
+import { zValidator } from "@hono/zod-validator";
+import { Hono } from "hono";
 import {
   pathUsersDelete,
   pathUsersGet,
@@ -7,15 +7,15 @@ import {
   queryUsersList,
   schemaUserCreate,
   schemaUserUpdate,
-} from '../gen/openapi.js';
+} from "../gen/openapi.js";
 
 export const userRouter = new Hono();
 
-userRouter.get('/users', zValidator('query', queryUsersList), async (c) => {
-  const query = c.req.valid('query');
+userRouter.get("/users", zValidator("query", queryUsersList), async (c) => {
+  const query = c.req.valid("query");
 
-  const limit = Number.parseInt(query.limit ?? '20', 10);
-  const offset = Number.parseInt(query.offset ?? '0', 10);
+  const limit = Number.parseInt(query.limit ?? "20", 10);
+  const offset = Number.parseInt(query.offset ?? "0", 10);
 
   return c.json({
     limit,
@@ -26,12 +26,12 @@ userRouter.get('/users', zValidator('query', queryUsersList), async (c) => {
   });
 });
 
-userRouter.get('/users/:id', zValidator('param', pathUsersGet), async (c) => {
-  const param = c.req.valid('param');
+userRouter.get("/users/:id", zValidator("param", pathUsersGet), async (c) => {
+  const param = c.req.valid("param");
 
   const id = param.id;
   if (!id) {
-    return c.json({ error: 'Bad request' }, 400);
+    return c.json({ error: "Bad request" }, 400);
   }
 
   return c.json({
@@ -39,8 +39,8 @@ userRouter.get('/users/:id', zValidator('param', pathUsersGet), async (c) => {
   });
 });
 
-userRouter.post('/users', zValidator('json', schemaUserCreate), async (c) => {
-  const _json = c.req.valid('json');
+userRouter.post("/users", zValidator("json", schemaUserCreate), async (c) => {
+  const _json = c.req.valid("json");
 
   // INSERT INTO users ...
 
@@ -50,12 +50,12 @@ userRouter.post('/users', zValidator('json', schemaUserCreate), async (c) => {
 });
 
 userRouter.patch(
-  '/users/:id',
-  zValidator('param', pathUsersUpdate),
-  zValidator('json', schemaUserUpdate),
+  "/users/:id",
+  zValidator("param", pathUsersUpdate),
+  zValidator("json", schemaUserUpdate),
   async (c) => {
-    const _param = c.req.valid('param');
-    const _json = c.req.valid('json');
+    const _param = c.req.valid("param");
+    const _json = c.req.valid("json");
 
     // UPDATE users SET ...
 
@@ -65,14 +65,10 @@ userRouter.patch(
   },
 );
 
-userRouter.delete(
-  '/users/:id',
-  zValidator('param', pathUsersDelete),
-  async (c) => {
-    const _param = c.req.valid('param');
+userRouter.delete("/users/:id", zValidator("param", pathUsersDelete), async (c) => {
+  const _param = c.req.valid("param");
 
-    // DELETE FROM users ...
+  // DELETE FROM users ...
 
-    return c.body(null, 204);
-  },
-);
+  return c.body(null, 204);
+});

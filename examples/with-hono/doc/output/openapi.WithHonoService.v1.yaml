@@ -14,17 +14,17 @@ paths:
           required: false
           schema:
             type: string
-            default: '20'
+            default: "20"
           explode: false
         - name: offset
           in: query
           required: false
           schema:
             type: string
-            default: '0'
+            default: "0"
           explode: false
       responses:
-        '200':
+        "200":
           description: The request has succeeded.
           content:
             application/json:
@@ -48,28 +48,28 @@ paths:
                   items:
                     type: array
                     items:
-                      $ref: '#/components/schemas/Models.Category'
-        '400':
+                      $ref: "#/components/schemas/Models.Category"
+        "400":
           description: The server could not understand the request due to invalid syntax.
     post:
       operationId: Categories_create
       summary: Create category
       parameters: []
       responses:
-        '200':
+        "200":
           description: The request has succeeded.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Models.Category'
-        '400':
+                $ref: "#/components/schemas/Models.Category"
+        "400":
           description: The server could not understand the request due to invalid syntax.
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Models.CategoryCreate'
+              $ref: "#/components/schemas/Models.CategoryCreate"
   /categories/{id}:
     get:
       operationId: Categories_get
@@ -79,15 +79,15 @@ paths:
           in: path
           required: true
           schema:
-            $ref: '#/components/schemas/Utils.cuid2'
+            $ref: "#/components/schemas/Utils.cuid2"
       responses:
-        '200':
+        "200":
           description: The request has succeeded.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Models.Category'
-        '404':
+                $ref: "#/components/schemas/Models.Category"
+        "404":
           description: The server cannot find the requested resource.
     patch:
       operationId: Categories_update
@@ -97,22 +97,22 @@ paths:
           in: path
           required: true
           schema:
-            $ref: '#/components/schemas/Utils.cuid2'
+            $ref: "#/components/schemas/Utils.cuid2"
       responses:
-        '200':
+        "200":
           description: The request has succeeded.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Models.Category'
-        '400':
+                $ref: "#/components/schemas/Models.Category"
+        "400":
           description: The server could not understand the request due to invalid syntax.
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Models.CategoryUpdate'
+              $ref: "#/components/schemas/Models.CategoryUpdate"
     delete:
       operationId: Categories_delete
       summary: Delete category
@@ -121,11 +121,11 @@ paths:
           in: path
           required: true
           schema:
-            $ref: '#/components/schemas/Utils.cuid2'
+            $ref: "#/components/schemas/Utils.cuid2"
       responses:
-        '204':
+        "204":
           description: There is no content to send for this request, but the headers may be useful.
-        '400':
+        "400":
           description: The server could not understand the request due to invalid syntax.
   /posts:
     get:
@@ -137,17 +137,17 @@ paths:
           required: false
           schema:
             type: string
-            default: '20'
+            default: "20"
           explode: false
         - name: offset
           in: query
           required: false
           schema:
             type: string
-            default: '0'
+            default: "0"
           explode: false
       responses:
-        '200':
+        "200":
           description: The request has succeeded.
           content:
             application/json:
@@ -171,28 +171,28 @@ paths:
                   items:
                     type: array
                     items:
-                      $ref: '#/components/schemas/Models.Post'
-        '400':
+                      $ref: "#/components/schemas/Models.Post"
+        "400":
           description: The server could not understand the request due to invalid syntax.
     post:
       operationId: Posts_create
       summary: Create post
       parameters: []
       responses:
-        '200':
+        "200":
           description: The request has succeeded.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Models.Post'
-        '400':
+                $ref: "#/components/schemas/Models.Post"
+        "400":
           description: The server could not understand the request due to invalid syntax.
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Models.PostCreate'
+              $ref: "#/components/schemas/Models.PostCreate"
   /posts/{id}:
     get:
       operationId: Posts_get
@@ -202,15 +202,15 @@ paths:
           in: path
           required: true
           schema:
-            $ref: '#/components/schemas/Utils.cuid2'
+            $ref: "#/components/schemas/Utils.cuid2"
       responses:
-        '200':
+        "200":
           description: The request has succeeded.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Models.Post'
-        '404':
+                $ref: "#/components/schemas/Models.Post"
+        "404":
           description: The server cannot find the requested resource.
     patch:
       operationId: Posts_update
@@ -220,22 +220,22 @@ paths:
           in: path
           required: true
           schema:
-            $ref: '#/components/schemas/Utils.cuid2'
+            $ref: "#/components/schemas/Utils.cuid2"
       responses:
-        '200':
+        "200":
           description: The request has succeeded.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Models.Post'
-        '400':
+                $ref: "#/components/schemas/Models.Post"
+        "400":
           description: The server could not understand the request due to invalid syntax.
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Models.PostUpdate'
+              $ref: "#/components/schemas/Models.PostUpdate"
     delete:
       operationId: Posts_delete
       summary: Delete post
@@ -244,11 +244,11 @@ paths:
           in: path
           required: true
           schema:
-            $ref: '#/components/schemas/Utils.cuid2'
+            $ref: "#/components/schemas/Utils.cuid2"
       responses:
-        '204':
+        "204":
           description: There is no content to send for this request, but the headers may be useful.
-        '400':
+        "400":
           description: The server could not understand the request due to invalid syntax.
   /users:
     get:
@@ -260,17 +260,17 @@ paths:
           required: false
           schema:
             type: string
-            default: '20'
+            default: "20"
           explode: false
         - name: offset
           in: query
           required: false
           schema:
             type: string
-            default: '0'
+            default: "0"
           explode: false
       responses:
-        '200':
+        "200":
           description: The request has succeeded.
           content:
             application/json:
@@ -294,28 +294,28 @@ paths:
                   items:
                     type: array
                     items:
-                      $ref: '#/components/schemas/Models.User'
-        '400':
+                      $ref: "#/components/schemas/Models.User"
+        "400":
           description: The server could not understand the request due to invalid syntax.
     post:
       operationId: Users_create
       summary: Create user
       parameters: []
       responses:
-        '200':
+        "200":
           description: The request has succeeded.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Models.User'
-        '400':
+                $ref: "#/components/schemas/Models.User"
+        "400":
           description: The server could not understand the request due to invalid syntax.
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Models.UserCreate'
+              $ref: "#/components/schemas/Models.UserCreate"
   /users/{id}:
     get:
       operationId: Users_get
@@ -325,15 +325,15 @@ paths:
           in: path
           required: true
           schema:
-            $ref: '#/components/schemas/Utils.cuid2'
+            $ref: "#/components/schemas/Utils.cuid2"
       responses:
-        '200':
+        "200":
           description: The request has succeeded.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Models.User'
-        '404':
+                $ref: "#/components/schemas/Models.User"
+        "404":
           description: The server cannot find the requested resource.
     patch:
       operationId: Users_update
@@ -343,22 +343,22 @@ paths:
           in: path
           required: true
           schema:
-            $ref: '#/components/schemas/Utils.cuid2'
+            $ref: "#/components/schemas/Utils.cuid2"
       responses:
-        '200':
+        "200":
           description: The request has succeeded.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Models.User'
-        '400':
+                $ref: "#/components/schemas/Models.User"
+        "400":
           description: The server could not understand the request due to invalid syntax.
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Models.UserUpdate'
+              $ref: "#/components/schemas/Models.UserUpdate"
     delete:
       operationId: Users_delete
       summary: Delete user
@@ -367,11 +367,11 @@ paths:
           in: path
           required: true
           schema:
-            $ref: '#/components/schemas/Utils.cuid2'
+            $ref: "#/components/schemas/Utils.cuid2"
       responses:
-        '204':
+        "204":
           description: There is no content to send for this request, but the headers may be useful.
-        '400':
+        "400":
           description: The server could not understand the request due to invalid syntax.
 components:
   schemas:
@@ -384,7 +384,7 @@ components:
         - updatedAt
       properties:
         id:
-          $ref: '#/components/schemas/Utils.cuid2'
+          $ref: "#/components/schemas/Utils.cuid2"
         name:
           type: string
           minLength: 2
@@ -422,7 +422,7 @@ components:
       type: object
       properties:
         id:
-          $ref: '#/components/schemas/Utils.cuid2'
+          $ref: "#/components/schemas/Utils.cuid2"
         name:
           type: string
           minLength: 2
@@ -439,7 +439,7 @@ components:
         - updatedAt
       properties:
         id:
-          $ref: '#/components/schemas/Utils.cuid2'
+          $ref: "#/components/schemas/Utils.cuid2"
         title:
           type: string
           minLength: 1
@@ -450,7 +450,7 @@ components:
         categories:
           type: array
           items:
-            $ref: '#/components/schemas/Models.Category'
+            $ref: "#/components/schemas/Models.Category"
         createdAt:
           type: string
           format: date-time
@@ -476,7 +476,7 @@ components:
         categories:
           type: array
           items:
-            $ref: '#/components/schemas/Models.CategoryCreateItem'
+            $ref: "#/components/schemas/Models.CategoryCreateItem"
     Models.PostCreateItem:
       type: object
       required:
@@ -494,12 +494,12 @@ components:
         categories:
           type: array
           items:
-            $ref: '#/components/schemas/Models.CategoryCreateItem'
+            $ref: "#/components/schemas/Models.CategoryCreateItem"
     Models.PostUpdate:
       type: object
       properties:
         id:
-          $ref: '#/components/schemas/Utils.cuid2'
+          $ref: "#/components/schemas/Utils.cuid2"
         title:
           type: string
           minLength: 1
@@ -510,7 +510,7 @@ components:
         categories:
           type: array
           items:
-            $ref: '#/components/schemas/Models.Category'
+            $ref: "#/components/schemas/Models.Category"
     Models.User:
       type: object
       required:
@@ -523,7 +523,7 @@ components:
         - updatedAt
       properties:
         id:
-          $ref: '#/components/schemas/Utils.cuid2'
+          $ref: "#/components/schemas/Utils.cuid2"
         name:
           type: string
           minLength: 2
@@ -539,7 +539,7 @@ components:
         posts:
           type: array
           items:
-            $ref: '#/components/schemas/Models.Post'
+            $ref: "#/components/schemas/Models.Post"
         createdAt:
           type: string
           format: date-time
@@ -571,12 +571,12 @@ components:
         posts:
           type: array
           items:
-            $ref: '#/components/schemas/Models.PostCreateItem'
+            $ref: "#/components/schemas/Models.PostCreateItem"
     Models.UserUpdate:
       type: object
       properties:
         id:
-          $ref: '#/components/schemas/Utils.cuid2'
+          $ref: "#/components/schemas/Utils.cuid2"
         name:
           type: string
           minLength: 2
@@ -592,7 +592,7 @@ components:
         posts:
           type: array
           items:
-            $ref: '#/components/schemas/Models.Post'
+            $ref: "#/components/schemas/Models.Post"
     Utils.cuid2:
       type: string
       format: cuid2
@@ -601,9 +601,9 @@ components:
       enum:
         - v1
 servers:
-  - url: ''
+  - url: ""
     description: Production
     variables: {}
-  - url: ''
+  - url: ""
     description: Development
     variables: {}

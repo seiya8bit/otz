@@ -1,9 +1,9 @@
-import * as fs from 'node:fs';
-import path from 'node:path';
-import { bundle } from '@readme/openapi-parser';
-import { Validator } from '@seriousme/openapi-schema-validator';
-import consola from 'consola';
-import type { OpenAPIObject } from 'openapi3-ts/oas31';
+import * as fs from "node:fs";
+import path from "node:path";
+import { bundle } from "@readme/openapi-parser";
+import { Validator } from "@seriousme/openapi-schema-validator";
+import consola from "consola";
+import type { OpenAPIObject } from "openapi3-ts/oas31";
 
 export class FileManager {
   constructor(
@@ -29,7 +29,7 @@ export class FileManager {
         fs.mkdirSync(dir, { recursive: true });
         consola.info(`Created output directory: ${dir}`);
       }
-      fs.writeFileSync(this.outputPath, output, 'utf-8');
+      fs.writeFileSync(this.outputPath, output, "utf-8");
       consola.success(`File successfully written to: ${this.outputPath}`);
     } catch (e) {
       consola.error(`Failed to write output file at ${this.outputPath}:`, e);
