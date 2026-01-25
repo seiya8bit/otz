@@ -6,7 +6,7 @@ Maps OpenAPI types and formats to Zod schemas, and generates validation messages
 ## Zod Version Compatibility
 
 | otz version | Zod version |
-|-------------|-------------|
+| ----------- | ----------- |
 | 3.x         | Zod v4      |
 | 2.x         | Zod v3      |
 

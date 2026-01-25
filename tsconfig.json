@@ -1,5 +1,5 @@
 {
-  "extends": "@tsconfig/node22/tsconfig.json", // Extend base Node.js v22 TypeScript configuration
+  "extends": "@tsconfig/node24/tsconfig.json", // Extend base Node.js v24 TypeScript configuration
   "compilerOptions": {
     "resolveJsonModule": true // Enable importing JSON files as modules
   },

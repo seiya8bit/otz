@@ -43,32 +43,29 @@
     "lint:type": "oxlint --type-aware"
   },
   "dependencies": {
-    "@seriousme/openapi-schema-validator": "^2.2.5",
-    "camelcase": "^8.0.0",
-    "citty": "^0.1.6",
-    "consola": "^3.2.3",
+    "@seriousme/openapi-schema-validator": "^2.7.0",
+    "camelcase": "^9.0.0",
+    "citty": "^0.2.0",
+    "consola": "^3.4.2",
     "graph-data-structure": "^4.5.0",
-    "openapi3-ts": "^4.4.0",
-    "yaml": "^2.6.0"
+    "openapi3-ts": "^4.5.0",
+    "yaml": "^2.8.2"
   },
   "devDependencies": {
-    "@readme/openapi-parser": "^4.0.0",
-    "@tsconfig/node22": "^22.0.0",
-    "@types/node": "^22.9.0",
+    "@readme/openapi-parser": "^5.5.0",
+    "@tsconfig/node24": "^24.0.4",
+    "@types/node": "^24.10.9",
     "oxfmt": "^0.26.0",
     "oxlint": "^1.41.0",
     "oxlint-tsgolint": "^0.11.1",
-    "tsup": "^8.3.5",
-    "tsx": "^4.19.2",
-    "typescript": "^5.6.3",
-    "vitest": "^2.1.5",
+    "tsup": "^8.5.1",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3",
+    "vitest": "^4.0.18",
     "zod": "^4.3.6"
   },
   "engines": {
-    "node": ">=22"
+    "node": ">=24"
   },
-  "volta": {
-    "node": "22.11.0"
-  },
-  "packageManager": "npm@10.9.0"
+  "packageManager": "npm@11.8.0"
 }
