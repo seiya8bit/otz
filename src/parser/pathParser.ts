@@ -35,7 +35,7 @@ export class PathParser {
     return Object.entries(schema.properties).length > 0 ? schema : undefined;
   }
 
-  public toAstPath(pathsObject: PathsObject) {
+  private toAstParameters(pathsObject: PathsObject, inType: "path" | "query", prefix: string) {
     const nodes: Node[] = [];
 
     for (const [_path, pathItemObject] of Object.entries(pathsObject)) {
@@ -46,10 +46,10 @@ export class PathParser {
           continue;
         }
         const operationId = ast.toValidIdentifier(operationObject.operationId ?? "");
-        const schema = this.toSchemas(operationObject, "path");
+        const schema = this.toSchemas(operationObject, inType);
         if (schema) {
           const statement = ast.createZodVariableStatement(
-            camelCase(`${c.PATH_PREFIX}_${operationId}`),
+            camelCase(`${prefix}_${operationId}`),
             schema,
           );
           nodes.push(statement);
@@ -59,27 +59,11 @@ export class PathParser {
     return nodes;
   }
 
-  public toAstQuey(pathsObject: PathsObject) {
-    const nodes: Node[] = [];
+  public toAstPath(pathsObject: PathsObject) {
+    return this.toAstParameters(pathsObject, "path", c.PATH_PREFIX);
+  }
 
-    for (const [_path, pathItemObject] of Object.entries(pathsObject)) {
-      for (const method of this.methods) {
-        const key = method as keyof typeof pathItemObject;
-        const operationObject: OperationObject | undefined = pathItemObject[key];
-        if (!operationObject) {
-          continue;
-        }
-        const operationId = ast.toValidIdentifier(operationObject.operationId ?? "");
-        const schema = this.toSchemas(operationObject, "query");
-        if (schema) {
-          const statement = ast.createZodVariableStatement(
-            camelCase(`${c.QUERY_PREFIX}_${operationId}`),
-            schema,
-          );
-          nodes.push(statement);
-        }
-      }
-    }
-    return nodes;
+  public toAstQuery(pathsObject: PathsObject) {
+    return this.toAstParameters(pathsObject, "query", c.QUERY_PREFIX);
   }
 }

@@ -1,6 +1,8 @@
 const SCHEMA_PREFIX = "schema";
 const PATH_PREFIX = "path";
 const QUERY_PREFIX = "query";
+const REF_PREFIX = "#/components/schemas";
+const ZOD_EXTENDED_PREFIX = "zod: ";
 
 /**
  * @see https://www.w3schools.com/js/js_reserved.asp
@@ -76,5 +78,7 @@ export default {
   SCHEMA_PREFIX,
   PATH_PREFIX,
   QUERY_PREFIX,
+  REF_PREFIX,
+  ZOD_EXTENDED_PREFIX,
   TS_RESERVED_KEYWORDS,
 };

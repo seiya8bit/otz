@@ -36,7 +36,7 @@ export class CodeGenerator {
       outputNodes.push(...nodes);
     }
     if (this.openApiObject.paths && this.generateQueries) {
-      const nodes = this.pathParser.toAstQuey(this.openApiObject.paths);
+      const nodes = this.pathParser.toAstQuery(this.openApiObject.paths);
       outputNodes.push(...nodes);
     }
 
