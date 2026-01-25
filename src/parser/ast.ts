@@ -523,8 +523,10 @@ function applyConstraintsToZodExpression(object: SchemaObject, callExpression: C
     { prop: "maxItems", method: "max" },
     { prop: "minLength", method: "min" },
     { prop: "maxLength", method: "max" },
-    { prop: "minimum", method: object.exclusiveMinimum ? "gt" : "gte" },
-    { prop: "maximum", method: object.exclusiveMaximum ? "lt" : "lte" },
+    { prop: "minimum", method: "gte" },
+    { prop: "maximum", method: "lte" },
+    { prop: "exclusiveMinimum", method: "gt" },
+    { prop: "exclusiveMaximum", method: "lt" },
   ];
 
   const forceBigInt = isBigIntFormat(object.format);

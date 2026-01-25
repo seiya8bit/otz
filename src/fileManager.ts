@@ -19,7 +19,16 @@ export class FileManager {
     if (!res.valid) {
       throw res.errors;
     }
-    return validator.specification as OpenAPIObject;
+
+    const spec = validator.specification as OpenAPIObject;
+
+    if (!spec.openapi.startsWith("3.1")) {
+      throw new Error(
+        `Only OpenAPI 3.1.x is supported. Found version: ${spec.openapi}`,
+      );
+    }
+
+    return spec;
   }
 
   public write(output: string) {
