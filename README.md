@@ -88,6 +88,10 @@ For OpenAPI definitions split across multiple files, specify the root file in th
 - **For OpenAPI users:** See the [OpenAPI Usage Guide](README_OpenAPI.md) for details on converting existing OpenAPI files.
 - **For TypeSpec users:** See the [TypeSpec Usage Guide](README_TypeSpec.md) for integrating `otz` into your TypeSpec workflow.
 
+## Articles
+
+- [Introducing otz (Zenn, 日本語)](https://zenn.dev/seiya8bit/articles/a74fceb9f85555)
+
 ## Examples
 
 - [Petstore(basic)](https://github.com/seiya8bit/otz/tree/main/examples/petstore)
